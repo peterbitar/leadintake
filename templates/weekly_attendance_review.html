@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Attendance Review - Lead Intake</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .week-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .week-selector label {
+            font-weight: bold;
+        }
+        
+        .week-selector input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .week-selector button {
+            padding: 8px 16px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .week-selector button:hover {
+            background: #2980b9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-card .label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .stat-card.total .value { color: #3498db; }
+        .stat-card.yes .value { color: #2ecc71; }
+        .stat-card.no .value { color: #e74c3c; }
+        .stat-card.tbd .value { color: #f39c12; }
+        
+        .review-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+        
+        .attendance-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+        
+        .attendance-card.current {
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+        }
+        
+        .attendance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+        
+        .attendance-info {
+            flex: 1;
+        }
+        
+        .attendance-info h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .attendance-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .meta-item {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .meta-item strong {
+            color: #2c3e50;
+        }
+        
+        .status-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .status-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .status-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .status-btn.yes {
+            background: #d4edda;
+            border-color: #2ecc71;
+            color: #155724;
+        }
+        
+        .status-btn.yes:hover {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .status-btn.yes.active {
+            background: #2ecc71;
+            color: white;
+            border-color: #27ae60;
+        }
+        
+        .status-btn.no {
+            background: #f8d7da;
+            border-color: #e74c3c;
+            color: #721c24;
+        }
+        
+        .status-btn.no:hover {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .status-btn.no.active {
+            background: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+        }
+        
+        .status-btn.tbd {
+            background: #fff3cd;
+            border-color: #f39c12;
+            color: #856404;
+        }
+        
+        .status-btn.tbd:hover {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .status-btn.tbd.active {
+            background: #f39c12;
+            color: white;
+            border-color: #e67e22;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+        }
+        
+        .nav-btn {
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .nav-btn:hover {
+            background: #2980b9;
+        }
+        
+        .nav-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .nav-info {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .badge-yes {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-no {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-tbd {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        /* Modal for "No" attendance details */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 15px;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 2px solid #ecf0f1;
+            padding-top: 15px;
+        }
+        
+        .btn-modal {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .btn-modal-primary {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-modal-primary:hover {
+            background: #c0392b;
+        }
+        
+        .btn-modal-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-modal-secondary:hover {
+            background: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Weekly Attendance Review</h1>
+            <a href="/attendance" style="background: #95a5a6; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 500; display: inline-block; margin-bottom: 20px;">
+                ← Back to Attendance
+            </a>
+            
+            <div class="week-selector">
+                <label>Select Week (Monday):</label>
+                <input type="date" id="week-selector" value="{{ week_monday }}">
+                <button onclick="loadWeek()">Load Week</button>
+                <button onclick="generateWeek()" style="background: #2ecc71;">Generate Attendance</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card total">
+                    <div class="label">Total</div>
+                    <div class="value">{{ stats.total }}</div>
+                </div>
+                <div class="stat-card yes">
+                    <div class="label">Yes ✓</div>
+                    <div class="value">{{ stats.yes }}</div>
+                </div>
+                <div class="stat-card no">
+                    <div class="label">No ✗</div>
+                    <div class="value">{{ stats.no }}</div>
+                </div>
+                <div class="stat-card tbd">
+                    <div class="label">TBD</div>
+                    <div class="value">{{ stats.tbd }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="review-container">
+            {% if attendance_records %}
+                <div id="attendance-list">
+                    {% for record in attendance_records %}
+                    <div class="attendance-card" data-index="{{ loop.index0 }}" data-attendance-id="{{ record.attendance_id }}" 
+                         {% if loop.index0 == 0 %}id="current-card"{% endif %}>
+                        <div class="attendance-header">
+                            <div class="attendance-info">
+                                <h3>
+                                    {{ record.display_student_name or record.student_name_original or 'Unknown' }}
+                                    {% if record.attendance_status == 'yes' %}
+                                    <span class="badge badge-yes">✓ Yes</span>
+                                    {% elif record.attendance_status == 'no' %}
+                                    <span class="badge badge-no">✗ No</span>
+                                    {% else %}
+                                    <span class="badge badge-tbd">TBD</span>
+                                    {% endif %}
+                                </h3>
+                                <div class="attendance-meta">
+                                    <div class="meta-item">
+                                        <strong>Date:</strong> {{ record.class_date }}
+                                    </div>
+                                    <div class="meta-item">
+                                        <strong>Time:</strong> <span class="time-display">{{ record.class_time or '-' }}</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <strong>Day:</strong> {{ record.class_day or '-' }}
+                                    </div>
+                                    <div class="meta-item">
+                                        <strong>Service:</strong> {{ record.service_code or record.class_name or '-' }}
+                                    </div>
+                                    <div class="meta-item">
+                                        <strong>Teacher:</strong> {{ record.teacher_name or '-' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="status-buttons">
+                            <button class="status-btn yes {% if record.attendance_status == 'yes' %}active{% endif %}" 
+                                    onclick="setStatus('{{ record.attendance_id }}', 'yes', {{ loop.index0 }})">
+                                ✓ Yes
+                            </button>
+                            <button class="status-btn no {% if record.attendance_status == 'no' %}active{% endif %}" 
+                                    onclick="setStatus('{{ record.attendance_id }}', 'no', {{ loop.index0 }})">
+                                ✗ No
+                            </button>
+                            <button class="status-btn tbd {% if record.attendance_status == 'TBD' or not record.attendance_status %}active{% endif %}" 
+                                    onclick="setStatus('{{ record.attendance_id }}', 'TBD', {{ loop.index0 }})">
+                                TBD
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="navigation">
+                    <button class="nav-btn" onclick="previousRecord()" id="prev-btn">← Previous</button>
+                    <div class="nav-info">
+                        <span id="current-index">1</span> of <span id="total-count">{{ attendance_records|length }}</span>
+                    </div>
+                    <button class="nav-btn" onclick="nextRecord()" id="next-btn">Next →</button>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No attendance records for this week</h3>
+                    <p>Click "Generate Attendance" to create records from schedule templates</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Modal for "No" attendance details -->
+    <div class="modal-overlay" id="no-attendance-modal" onclick="if(event.target === this) closeNoModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Mark as Absent - Additional Details</h3>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Reason for Absence:</label>
+                    <input type="text" id="no-reason" placeholder="e.g., Cancelled from our side, Student sick, etc.">
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="no-24h-notice">
+                        <label for="no-24h-notice">24 Hour Notice Given</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="no-credit">
+                        <label for="no-credit">Credit</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="no-pay-teacher">
+                        <label for="no-pay-teacher">Pay Teacher</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes:</label>
+                    <textarea id="no-notes" placeholder="Additional notes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-secondary" onclick="closeNoModal()">Cancel</button>
+                <button class="btn-modal btn-modal-primary" onclick="confirmNoAttendance()">Confirm Absent</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentIndex = 0;
+        const totalRecords = {{ attendance_records|length }};
+        const attendanceRecords = {{ attendance_records|tojson }};
+        
+        function updateNavigation() {
+            document.getElementById('current-index').textContent = currentIndex + 1;
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            document.getElementById('next-btn').disabled = currentIndex >= totalRecords - 1;
+            
+            // Update card visibility
+            document.querySelectorAll('.attendance-card').forEach((card, index) => {
+                if (index === currentIndex) {
+                    card.classList.add('current');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    card.classList.remove('current');
+                }
+            });
+        }
+        
+        function nextRecord() {
+            if (currentIndex < totalRecords - 1) {
+                currentIndex++;
+                updateNavigation();
+            }
+        }
+        
+        function previousRecord() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateNavigation();
+            }
+        }
+        
+        let pendingAttendanceId = null;
+        let pendingIndex = null;
+        
+        function setStatus(attendanceId, status, index) {
+            // If "no" is selected, open modal for additional details
+            if (status === 'no') {
+                pendingAttendanceId = attendanceId;
+                pendingIndex = index;
+                openNoModal(attendanceId);
+                return;
+            }
+            
+            // For "yes" and "TBD", update directly
+            updateAttendanceStatus(attendanceId, status, index, {});
+        }
+        
+        function openNoModal(attendanceId) {
+            // Get current attendance record data from the page
+            const card = document.querySelector(`[data-attendance-id="${attendanceId}"]`);
+            if (!card) return;
+            
+            // Try to get data from the attendanceRecords array if available
+            let record = null;
+            if (typeof attendanceRecords !== 'undefined' && Array.isArray(attendanceRecords)) {
+                record = attendanceRecords.find(r => r.attendance_id === attendanceId);
+            }
+            
+            // Pre-fill with existing data if available
+            if (record) {
+                document.getElementById('no-reason').value = record.skipped_reason || '';
+                document.getElementById('no-24h-notice').checked = record.gave_24h_notice === 1 || record.gave_24h_notice === true;
+                document.getElementById('no-credit').checked = record.credit === 1 || record.credit === true;
+                document.getElementById('no-pay-teacher').checked = record.pay_teacher === 1 || record.pay_teacher === true;
+                document.getElementById('no-notes').value = record.notes || '';
+            } else {
+                // Clear form
+                document.getElementById('no-reason').value = '';
+                document.getElementById('no-24h-notice').checked = false;
+                document.getElementById('no-credit').checked = false;
+                document.getElementById('no-pay-teacher').checked = false;
+                document.getElementById('no-notes').value = '';
+            }
+            
+            document.getElementById('no-attendance-modal').classList.add('active');
+        }
+        
+        function closeNoModal() {
+            document.getElementById('no-attendance-modal').classList.remove('active');
+            pendingAttendanceId = null;
+            pendingIndex = null;
+        }
+        
+        function confirmNoAttendance() {
+            if (!pendingAttendanceId) return;
+            
+            const details = {
+                skipped_reason: document.getElementById('no-reason').value.trim(),
+                gave_24h_notice: document.getElementById('no-24h-notice').checked ? 1 : 0,
+                credit: document.getElementById('no-credit').checked ? 1 : 0,
+                pay_teacher: document.getElementById('no-pay-teacher').checked ? 1 : 0,
+                notes: document.getElementById('no-notes').value.trim()
+            };
+            
+            updateAttendanceStatus(pendingAttendanceId, 'no', pendingIndex, details);
+            closeNoModal();
+        }
+        
+        function updateAttendanceStatus(attendanceId, status, index, additionalDetails) {
+            const updateData = {
+                status: status,
+                ...additionalDetails
+            };
+            
+            fetch(`/api/attendance/${attendanceId}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(updateData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update button states
+                    const card = document.querySelector(`[data-attendance-id="${attendanceId}"]`);
+                    const buttons = card.querySelectorAll('.status-btn');
+                    buttons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Get the student name from the h3 element (before the badge)
+                    const h3 = card.querySelector('h3');
+                    const studentName = h3.textContent.split('✓')[0].split('✗')[0].split('TBD')[0].trim();
+                    
+                    // Update badge while preserving student name
+                    const badgeClass = status === 'yes' ? 'badge-yes' : (status === 'no' ? 'badge-no' : 'badge-tbd');
+                    const badgeText = status === 'yes' ? '✓ Yes' : (status === 'no' ? '✗ No' : 'TBD');
+                    
+                    // Remove existing badge if any
+                    const existingBadge = h3.querySelector('.badge');
+                    if (existingBadge) {
+                        existingBadge.remove();
+                    }
+                    
+                    // Add new badge
+                    const badge = document.createElement('span');
+                    badge.className = `badge ${badgeClass}`;
+                    badge.textContent = badgeText;
+                    h3.textContent = studentName + ' ';
+                    h3.appendChild(badge);
+                    
+                    // Update button active state
+                    if (status === 'yes') {
+                        buttons[0].classList.add('active');
+                    } else if (status === 'no') {
+                        buttons[1].classList.add('active');
+                    } else {
+                        buttons[2].classList.add('active');
+                    }
+                    
+                    // Update stats
+                    updateStats();
+                    
+                    // Auto-advance to next record
+                    setTimeout(() => {
+                        if (currentIndex < totalRecords - 1) {
+                            nextRecord();
+                        }
+                    }, 300);
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update status'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating attendance status');
+            });
+        }
+        
+        function updateStats() {
+            // Recalculate stats from current records
+            const cards = document.querySelectorAll('.attendance-card');
+            let yes = 0, no = 0, tbd = 0;
+            
+            cards.forEach(card => {
+                const badge = card.querySelector('.badge');
+                if (badge) {
+                    if (badge.classList.contains('badge-yes')) yes++;
+                    else if (badge.classList.contains('badge-no')) no++;
+                    else if (badge.classList.contains('badge-tbd')) tbd++;
+                }
+            });
+            
+            document.querySelector('.stat-card.yes .value').textContent = yes;
+            document.querySelector('.stat-card.no .value').textContent = no;
+            document.querySelector('.stat-card.tbd .value').textContent = tbd;
+        }
+        
+        function loadWeek() {
+            const weekMonday = document.getElementById('week-selector').value;
+            if (weekMonday) {
+                window.location.href = `/attendance/weekly-review?week=${weekMonday}`;
+            }
+        }
+        
+        function generateWeek() {
+            const weekMonday = document.getElementById('week-selector').value;
+            if (!weekMonday) {
+                alert('Please select a week');
+                return;
+            }
+            
+            if (!confirm(`Generate attendance records for the week starting ${weekMonday}?`)) {
+                return;
+            }
+            
+            if (!confirm(`Generate attendance records for the week starting ${weekMonday}?\n\nThis will create attendance records from schedule templates.`)) {
+                return;
+            }
+            
+            // Ask if they want to auto-create templates if none exist
+            const autoCreate = confirm('Auto-create schedule templates from student schedules if none exist?');
+            
+            fetch('/api/attendance/weekly-generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    week_monday: weekMonday,
+                    auto_create_templates: autoCreate
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    let message = `Generated ${data.created} attendance records.`;
+                    if (data.skipped > 0) {
+                        message += ` ${data.skipped} already existed.`;
+                    }
+                    if (data.message) {
+                        message += '\n\n' + data.message;
+                    }
+                    alert(message);
+                    // Reload the page to show new records
+                    window.location.reload();
+                } else {
+                    let errorMsg = data.error || 'Failed to generate attendance';
+                    if (data.hint) {
+                        errorMsg += '\n\n' + data.hint;
+                    }
+                    alert(errorMsg);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error generating attendance: ' + error.message);
+            });
+        }
+        
+        // Keyboard navigation (only when modal is not open and not typing)
+        document.addEventListener('keydown', function(e) {
+            // Don't handle keyboard shortcuts if modal is open or user is typing in an input
+            const modal = document.getElementById('no-attendance-modal');
+            const isModalOpen = modal && modal.classList.contains('active');
+            const isTyping = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
+            
+            if (isModalOpen || isTyping) {
+                // Only handle Escape key when modal is open
+                if (e.key === 'Escape' && isModalOpen) {
+                    closeNoModal();
+                }
+                return; // Don't process other keyboard shortcuts
+            }
+            
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                nextRecord();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                previousRecord();
+            } else if (e.key === '1' || e.key === 'y') {
+                const currentCard = document.querySelector('.attendance-card.current');
+                if (currentCard) {
+                    const attendanceId = currentCard.getAttribute('data-attendance-id');
+                    const index = parseInt(currentCard.getAttribute('data-index'));
+                    setStatus(attendanceId, 'yes', index);
+                }
+            } else if (e.key === '2' || e.key === 'n') {
+                const currentCard = document.querySelector('.attendance-card.current');
+                if (currentCard) {
+                    const attendanceId = currentCard.getAttribute('data-attendance-id');
+                    const index = parseInt(currentCard.getAttribute('data-index'));
+                    setStatus(attendanceId, 'no', index);
+                }
+            } else if (e.key === '3' || e.key === 't') {
+                const currentCard = document.querySelector('.attendance-card.current');
+                if (currentCard) {
+                    const attendanceId = currentCard.getAttribute('data-attendance-id');
+                    const index = parseInt(currentCard.getAttribute('data-index'));
+                    setStatus(attendanceId, 'TBD', index);
+                }
+            }
+        });
+        
+        // Initialize
+        updateNavigation();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Intake - Clients</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .search-box {
+            margin-top: 15px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #7f8c8d;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .clients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .client-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            color: inherit;
+            display: block;
+            position: relative;
+        }
+        
+        .client-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .client-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .client-info {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .client-meta {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+        
+        .client-meta-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .badge-new {
+            background: #3498db;
+            color: white;
+        }
+        
+        .badge-trial-scheduled {
+            background: #3498db;
+            color: white;
+        }
+        
+        .badge-active {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .badge-post-trial {
+            background: #16a085;
+            color: white;
+        }
+        
+        .quick-actions {
+            display: inline-flex;
+            gap: 5px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            transition: all 0.2s;
+        }
+        
+        .quick-action-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .quick-action-btn.call {
+            background: #2ecc71;
+        }
+        
+        .quick-action-btn.sms {
+            background: #3498db;
+        }
+        
+        .quick-action-btn.whatsapp {
+            background: #25D366;
+        }
+        
+        .quick-action-btn.email {
+            background: #e74c3c;
+        }
+        
+        .quick-action-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        .filter-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .filter-btn.all {
+            border-color: #95a5a6;
+            color: #95a5a6;
+        }
+        
+        .filter-btn.all.active {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .bulk-actions-bar {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .bulk-actions-bar.active {
+            display: flex;
+        }
+        
+        .bulk-actions-bar .selected-count {
+            margin-right: 15px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .bulk-action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            color: white;
+            transition: all 0.2s;
+        }
+        
+        .bulk-action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .bulk-action-btn.sms {
+            background: #3498db;
+        }
+        
+        .bulk-action-btn.email {
+            background: #e74c3c;
+        }
+        
+        .bulk-action-btn.whatsapp {
+            background: #25D366;
+        }
+        
+        .bulk-action-btn.close {
+            background: #95a5a6;
+            margin-left: 10px;
+        }
+        
+        .client-card {
+            position: relative;
+        }
+        
+        .client-checkbox {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .client-card.selected {
+            border: 2px solid #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .select-all-container {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .select-all-container label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .select-all-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .message-queue {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 500px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1001;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .message-queue.active {
+            display: flex;
+        }
+        
+        .message-queue.minimized {
+            width: 200px;
+            max-height: 60px;
+        }
+        
+        .queue-header {
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .queue-header h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+        
+        .queue-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .queue-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .queue-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .queue-body {
+            padding: 15px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .message-queue.minimized .queue-body {
+            display: none;
+        }
+        
+        .queue-info {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .queue-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+            font-size: 13px;
+        }
+        
+        .queue-item.sent {
+            border-left-color: #2ecc71;
+            background: #e8f5e9;
+        }
+        
+        .queue-item.current {
+            border-left-color: #f39c12;
+            background: #fff3cd;
+        }
+        
+        .queue-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .queue-item-contact {
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+        
+        .queue-actions {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message-queue.minimized .queue-actions {
+            display: none;
+        }
+        
+        .queue-action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .queue-action-btn.primary {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .queue-action-btn.primary:hover {
+            background: #27ae60;
+        }
+        
+        .queue-action-btn.secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .queue-action-btn.secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .queue-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h1 style="margin: 0;">🎵 Lead Intake - Client Management</h1>
+                <div style="display: flex; gap: 10px;">
+                    <a href="/attendance" style="background: #9b59b6; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 500;">
+                        📅 Attendance
+                    </a>
+                    <a href="/scheduling" style="background: #16a085; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 500;">
+                        🤖 Scheduling
+                    </a>
+                </div>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by name, email, or phone..." onkeyup="filterClients()">
+            </div>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Total Clients</h3>
+                <div class="value" id="totalClients">{{ parents|length }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <div class="value">{{ parents|sum(attribute='student_count') }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Subscriptions</h3>
+                <div class="value">{{ parents|sum(attribute='subscription_count') }}</div>
+            </div>
+        </div>
+        
+        <div class="filter-buttons">
+            <button class="filter-btn all active" onclick="filterByStatus('all')">All</button>
+            <button class="filter-btn" onclick="filterByStatus('new')">New</button>
+            <button class="filter-btn" onclick="filterByStatus('trial_scheduled')">Trial</button>
+            <button class="filter-btn" onclick="filterByStatus('active')">Active</button>
+            <button class="filter-btn" onclick="filterByStatus('post_trial')">Post Trial</button>
+        </div>
+        
+        <div class="select-all-container">
+            <label>
+                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)">
+                Select All Visible Clients
+            </label>
+        </div>
+        
+        <div class="clients-grid" id="clientsGrid">
+            {% for parent in parents %}
+            <div class="client-card" data-status="{{ parent.status }}" data-parent-id="{{ parent.parent_id }}" data-phone="{{ parent.primary_phone_e164 or '' }}" data-email="{{ parent.primary_email or '' }}" onclick="handleCardClick(event, this)">
+                <input type="checkbox" class="client-checkbox" data-parent-id="{{ parent.parent_id }}" data-phone="{{ parent.primary_phone_e164 or '' }}" data-email="{{ parent.primary_email or '' }}" onclick="event.stopPropagation(); handleSelectClient(this)">
+                {% if parent.first_name or parent.last_name %}
+                <div class="client-name">
+                    {{ parent.first_name or '' }} {{ parent.last_name or '' }}
+                </div>
+                {% else %}
+                <div class="client-name" style="color: #95a5a6; font-style: italic;">
+                    (No name)
+                </div>
+                {% endif %}
+                {% if parent.primary_email %}
+                <div class="client-info">📧 {{ parent.primary_email }}</div>
+                {% endif %}
+                {% if parent.primary_phone_e164 %}
+                <div class="client-info">📞 {{ parent.primary_phone_e164 }}</div>
+                {% endif %}
+                {% if parent.language %}
+                <div class="client-info">🌐 {{ parent.language }}</div>
+                {% endif %}
+                <div class="client-meta">
+                    <div class="client-meta-info">
+                        <span>{{ parent.student_count }} student{{ 's' if parent.student_count != 1 else '' }}</span>
+                        <span>{{ parent.subscription_count }} subscription{{ 's' if parent.subscription_count != 1 else '' }}</span>
+                        <span class="badge badge-{{ parent.status|replace('_', '-') }}">{{ parent.status|replace('_', ' ') }}</span>
+                    </div>
+                    <div class="quick-actions" onclick="event.stopPropagation();">
+                        {% if parent.primary_phone_e164 %}
+                        <a href="tel:{{ parent.primary_phone_e164 }}" class="quick-action-btn call" target="_blank" title="Call" onclick="event.stopPropagation();">📞</a>
+                        <a href="sms:{{ parent.primary_phone_e164 }}" class="quick-action-btn sms" target="_blank" title="SMS" onclick="event.stopPropagation();">💬</a>
+                        <a href="https://wa.me/{{ parent.primary_phone_e164|replace('+', '') }}" class="quick-action-btn whatsapp" target="_blank" title="WhatsApp" onclick="event.stopPropagation();">💚</a>
+                        {% else %}
+                        <button class="quick-action-btn call" disabled title="No phone" onclick="event.stopPropagation();">📞</button>
+                        <button class="quick-action-btn sms" disabled title="No phone" onclick="event.stopPropagation();">💬</button>
+                        <button class="quick-action-btn whatsapp" disabled title="No phone" onclick="event.stopPropagation();">💚</button>
+                        {% endif %}
+                        {% if parent.primary_email %}
+                        <a href="mailto:{{ parent.primary_email }}?subject=Beatbunch Music Lessons" class="quick-action-btn email" target="_blank" title="Email" onclick="event.stopPropagation();">📧</a>
+                        {% else %}
+                        <button class="quick-action-btn email" disabled title="No email" onclick="event.stopPropagation();">📧</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Bulk Actions Bar -->
+        <div class="bulk-actions-bar" id="bulkActionsBar">
+            <span class="selected-count" id="selectedCount">0 selected</span>
+            <button class="bulk-action-btn sms" onclick="startMessageQueue('sms')">💬 SMS Selected</button>
+            <button class="bulk-action-btn whatsapp" onclick="startMessageQueue('whatsapp')">💚 WhatsApp Selected</button>
+            <button class="bulk-action-btn email" onclick="startMessageQueue('email')">📧 Email Selected</button>
+            <button class="bulk-action-btn" onclick="openMessageComposer()" style="background: #9b59b6;">✨ Customize with AI</button>
+            <button class="bulk-action-btn close" onclick="clearSelection()">✕ Clear</button>
+        </div>
+        
+        <!-- Message Queue Manager -->
+        <div class="message-queue" id="messageQueue">
+            <div class="queue-header" onclick="toggleQueueMinimize()">
+                <h3 id="queueTitle">Message Queue</h3>
+                <div class="queue-controls">
+                    <button class="queue-btn" onclick="event.stopPropagation(); cancelQueue()" title="Cancel">✕</button>
+                    <button class="queue-btn" onclick="event.stopPropagation(); toggleQueueMinimize()" title="Minimize/Maximize">−</button>
+                </div>
+            </div>
+            <div class="queue-body">
+                <div class="queue-info" id="queueInfo">Preparing messages...</div>
+                <div id="queueList"></div>
+            </div>
+            <div class="queue-actions">
+                <button class="queue-action-btn primary" id="nextBtn" onclick="sendNextMessage()">Send Next →</button>
+                <button class="queue-action-btn secondary" onclick="cancelQueue()">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let selectedClients = new Set();
+        
+        function handleCardClick(event, cardElement) {
+            // Don't navigate if clicking on checkbox
+            if (event.target.type === 'checkbox') {
+                return;
+            }
+            // Navigate to parent detail page
+            const parentId = cardElement.getAttribute('data-parent-id');
+            window.location.href = '/parent/' + parentId;
+        }
+        
+        function handleSelectClient(checkbox) {
+            const parentId = checkbox.getAttribute('data-parent-id');
+            const card = checkbox.closest('.client-card');
+            
+            if (checkbox.checked) {
+                selectedClients.add(parentId);
+                card.classList.add('selected');
+            } else {
+                selectedClients.delete(parentId);
+                card.classList.remove('selected');
+            }
+            
+            updateBulkActionsBar();
+            updateSelectAllCheckbox();
+        }
+        
+        function toggleSelectAll(checked) {
+            const checkboxes = document.querySelectorAll('.client-card:not([style*="display: none"]) .client-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = checked;
+                handleSelectClient(checkbox);
+            });
+        }
+        
+        function updateSelectAllCheckbox() {
+            const visibleCards = document.querySelectorAll('.client-card:not([style*="display: none"])');
+            const visibleChecked = document.querySelectorAll('.client-card:not([style*="display: none"]) .client-checkbox:checked');
+            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+            
+            if (visibleCards.length === 0) {
+                selectAllCheckbox.checked = false;
+                selectAllCheckbox.indeterminate = false;
+            } else if (visibleChecked.length === visibleCards.length) {
+                selectAllCheckbox.checked = true;
+                selectAllCheckbox.indeterminate = false;
+            } else if (visibleChecked.length > 0) {
+                selectAllCheckbox.checked = false;
+                selectAllCheckbox.indeterminate = true;
+            } else {
+                selectAllCheckbox.checked = false;
+                selectAllCheckbox.indeterminate = false;
+            }
+        }
+        
+        function updateBulkActionsBar() {
+            const bar = document.getElementById('bulkActionsBar');
+            const count = document.getElementById('selectedCount');
+            
+            if (selectedClients.size > 0) {
+                bar.classList.add('active');
+                count.textContent = selectedClients.size + ' selected';
+            } else {
+                bar.classList.remove('active');
+            }
+        }
+        
+        function clearSelection() {
+            selectedClients.clear();
+            document.querySelectorAll('.client-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            document.querySelectorAll('.client-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            updateBulkActionsBar();
+            updateSelectAllCheckbox();
+        }
+        
+        let messageQueue = {
+            type: null,
+            items: [],
+            currentIndex: -1,
+            parentNames: {}
+        };
+        
+        function startMessageQueue(action) {
+            if (selectedClients.size === 0) return;
+            
+            const selectedCards = Array.from(document.querySelectorAll('.client-checkbox:checked'));
+            let queueItems = [];
+            
+            // Get parent names from cards
+            selectedCards.forEach(checkbox => {
+                const parentId = checkbox.getAttribute('data-parent-id');
+                const card = checkbox.closest('.client-card');
+                const name = card.querySelector('.client-name').textContent.trim();
+                messageQueue.parentNames[parentId] = name;
+            });
+            
+            selectedCards.forEach(checkbox => {
+                const parentId = checkbox.getAttribute('data-parent-id');
+                const phone = checkbox.getAttribute('data-phone');
+                const email = checkbox.getAttribute('data-email');
+                const name = messageQueue.parentNames[parentId];
+                
+                let contact = null;
+                if (action === 'sms' || action === 'whatsapp') {
+                    if (phone) contact = phone;
+                } else if (action === 'email') {
+                    if (email) contact = email;
+                }
+                
+                if (contact) {
+                    queueItems.push({
+                        parentId: parentId,
+                        name: name,
+                        contact: contact,
+                        status: 'pending' // pending, current, sent
+                    });
+                }
+            });
+            
+            if (queueItems.length === 0) {
+                alert('No valid contacts found for selected clients (' + action.toUpperCase() + ' requires ' + (action === 'email' ? 'email' : 'phone') + ')');
+                return;
+            }
+            
+            // Initialize queue
+            messageQueue.type = action;
+            messageQueue.items = queueItems;
+            messageQueue.currentIndex = -1;
+            
+            // Show queue UI
+            showMessageQueue();
+            updateQueueDisplay();
+        }
+        
+        function showMessageQueue() {
+            const queue = document.getElementById('messageQueue');
+            queue.classList.add('active');
+            
+            const typeNames = {
+                'sms': 'SMS',
+                'whatsapp': 'WhatsApp',
+                'email': 'Email'
+            };
+            
+            document.getElementById('queueTitle').textContent = typeNames[messageQueue.type] + ' Queue';
+        }
+        
+        function updateQueueDisplay() {
+            const queueList = document.getElementById('queueList');
+            const queueInfo = document.getElementById('queueInfo');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            const total = messageQueue.items.length;
+            const sent = messageQueue.items.filter(item => item.status === 'sent').length;
+            const current = messageQueue.items.findIndex(item => item.status === 'current');
+            
+            queueInfo.textContent = `Progress: ${sent}/${total} sent`;
+            
+            queueList.innerHTML = '';
+            messageQueue.items.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'queue-item ' + item.status;
+                itemDiv.innerHTML = `
+                    <div class="queue-item-name">${item.name}</div>
+                    <div class="queue-item-contact">${item.contact}</div>
+                    ${item.status === 'sent' ? '<div style="font-size: 11px; color: #2ecc71; margin-top: 5px;">✓ Sent</div>' : ''}
+                    ${item.status === 'current' ? '<div style="font-size: 11px; color: #f39c12; margin-top: 5px;">→ Next</div>' : ''}
+                `;
+                queueList.appendChild(itemDiv);
+            });
+            
+            const hasPending = messageQueue.items.some(item => item.status === 'pending' || item.status === 'current');
+            nextBtn.disabled = !hasPending;
+            if (!hasPending && total > 0) {
+                nextBtn.textContent = '✓ Complete';
+            } else {
+                nextBtn.textContent = current >= 0 ? 'Send Next →' : 'Start Sending →';
+            }
+        }
+        
+        function sendNextMessage() {
+            // Mark current as sent if exists
+            if (messageQueue.currentIndex >= 0) {
+                messageQueue.items[messageQueue.currentIndex].status = 'sent';
+            }
+            
+            // Find next pending item
+            const nextIndex = messageQueue.items.findIndex(item => item.status === 'pending');
+            if (nextIndex === -1) {
+                updateQueueDisplay();
+                return;
+            }
+            
+            messageQueue.currentIndex = nextIndex;
+            const item = messageQueue.items[nextIndex];
+            item.status = 'current';
+            
+            // Open message in new tab
+            let url = '';
+            if (messageQueue.type === 'sms') {
+                // For SMS with custom message, encode the body
+                if (messageQueue.customMessages && item.message) {
+                    const encodedMessage = encodeURIComponent(item.message);
+                    url = 'sms:' + item.contact + '?body=' + encodedMessage;
+                } else {
+                    url = 'sms:' + item.contact;
+                }
+            } else if (messageQueue.type === 'whatsapp') {
+                // For WhatsApp with custom message
+                if (messageQueue.customMessages && item.message) {
+                    const encodedMessage = encodeURIComponent(item.message);
+                    url = 'https://wa.me/' + item.contact.replace('+', '') + '?text=' + encodedMessage;
+                } else {
+                    url = 'https://wa.me/' + item.contact.replace('+', '');
+                }
+            } else if (messageQueue.type === 'email') {
+                // For Email with custom message
+                if (messageQueue.customMessages && item.message) {
+                    const encodedSubject = encodeURIComponent('Beatbunch Music Lessons');
+                    const encodedBody = encodeURIComponent(item.message);
+                    url = 'mailto:' + item.contact + '?subject=' + encodedSubject + '&body=' + encodedBody;
+                } else {
+                    url = 'mailto:' + item.contact + '?subject=Beatbunch Music Lessons';
+                }
+            }
+            
+            window.open(url, '_blank');
+            updateQueueDisplay();
+        }
+        
+        function cancelQueue() {
+            if (confirm('Cancel message queue? Progress will be lost.')) {
+                messageQueue = {
+                    type: null,
+                    items: [],
+                    currentIndex: -1,
+                    parentNames: {}
+                };
+                document.getElementById('messageQueue').classList.remove('active');
+                clearSelection();
+            }
+        }
+        
+        function toggleQueueMinimize() {
+            const queue = document.getElementById('messageQueue');
+            queue.classList.toggle('minimized');
+        }
+    </script>
+    
+    <script>
+        let currentStatusFilter = 'all';
+        
+        function filterClients() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.client-card');
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const status = card.getAttribute('data-status');
+                const matchesSearch = text.includes(search);
+                const matchesStatus = matchesStatusFilter(status, currentStatusFilter);
+                
+                if (matchesSearch && matchesStatus) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Update total clients count
+            document.getElementById('totalClients').textContent = visibleCount;
+            
+            // Update select all checkbox state
+            updateSelectAllCheckbox();
+        }
+        
+        function filterByStatus(status) {
+            currentStatusFilter = status;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Apply filter
+            filterClients();
+        }
+        
+        function matchesStatusFilter(cardStatus, filterStatus) {
+            if (filterStatus === 'all') return true;
+            if (filterStatus === 'trial_scheduled') {
+                // Match both 'trial_scheduled' and 'trial' for trial filter
+                return cardStatus === 'trial_scheduled' || cardStatus === 'trial';
+            }
+            return cardStatus === filterStatus;
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Don't filter on load - show all cards initially
+            // The total count is already set correctly from server: {{ parents|length }}
+        });
+        
+        // Message Composer Functions
+        let composerClients = [];
+        let conversationHistory = [];
+        let generatedMessages = {};
+        
+        function openMessageComposer() {
+            const selectedCards = Array.from(document.querySelectorAll('.client-checkbox:checked'));
+            if (selectedCards.length === 0) {
+                alert('Please select clients first');
+                return;
+            }
+            
+            const parentIds = selectedCards.map(cb => cb.getAttribute('data-parent-id'));
+            
+            // Get client details
+            fetch('/api/get-client-details', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({parent_ids: parentIds})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    composerClients = data.clients;
+                    // Debug: log client data to see what we're getting
+                    console.log('Client details loaded:', composerClients);
+                    composerClients.forEach(client => {
+                        console.log(`Client: ${client.parent_name}, Phone: ${client.phone}, Email: ${client.email}`);
+                    });
+                    // Create modal if it doesn't exist
+                    if (!document.getElementById('messageComposerModal')) {
+                        createMessageComposerModal();
+                    }
+                    document.getElementById('messageComposerModal').classList.add('active');
+                }
+            })
+            .catch(error => {
+                alert('Error loading client details: ' + error);
+            });
+        }
+        
+        function createMessageComposerModal() {
+            // This will be injected if needed, but we'll include it in the HTML
+        }
+        
+        function closeMessageComposer() {
+            const modal = document.getElementById('messageComposerModal');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+            composerClients = [];
+            conversationHistory = [];
+            generatedMessages = {};
+            if (document.getElementById('messageTemplate')) {
+                document.getElementById('messageTemplate').value = '';
+            }
+        }
+        
+        function generatePersonalizedMessages() {
+            const template = document.getElementById('messageTemplate').value;
+            const teacherName = document.getElementById('teacherName').value || 'your teacher';
+            
+            if (!template.trim()) {
+                alert('Please enter a message template');
+                return;
+            }
+            
+            if (composerClients.length === 0) {
+                alert('No clients selected');
+                return;
+            }
+            
+            // Reset conversation for new generation
+            conversationHistory = [];
+            generatedMessages = {};
+            
+            // Generate messages for each client
+            // Debug: log composerClients structure first
+            console.log('composerClients before generation:', composerClients);
+            composerClients.forEach(client => {
+                console.log('Client in composerClients:', client.parent_name, 'Phone:', client.phone, 'Email:', client.email);
+            });
+            
+            const promises = composerClients.map((client, index) => {
+                // Capture client data immediately to avoid closure issues with async operations
+                const clientId = client.parent_id;
+                const clientName = client.parent_name;
+                const clientEmail = client.email;
+                const clientPhone = client.phone;
+                const clientStudents = client.students || [];
+                
+                const studentName = clientStudents.length > 0 ? clientStudents[0].student_name : clientName;
+                // Extract first name only (split by space and take first part)
+                const parentFirstName = clientName.split(' ')[0];
+                const studentFirstName = studentName.split(' ')[0];
+                const context = {
+                    parent_name: parentFirstName,
+                    student_name: studentFirstName,
+                    teacher_name: teacherName,
+                    additional_info: `Student: ${studentFirstName}, Parent: ${parentFirstName}`
+                };
+                
+                return fetch('/api/generate-message', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        template: template,
+                        context: context,
+                        conversation_history: conversationHistory
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Use captured variables to ensure data is preserved correctly
+                        const clientToStore = {
+                            parent_id: clientId,
+                            parent_name: clientName,
+                            email: clientEmail,
+                            phone: clientPhone,
+                            students: clientStudents
+                        };
+                        generatedMessages[clientId] = {
+                            message: data.message,
+                            client: clientToStore  // Store complete client object with captured values
+                        };
+                        // Debug: verify client structure
+                        console.log(`[${index}] Stored message for client:`, clientToStore.parent_name);
+                        console.log(`  Phone:`, clientToStore.phone, `(type:`, typeof clientToStore.phone, `)`);
+                        console.log(`  Email:`, clientToStore.email, `(type:`, typeof clientToStore.email, `)`);
+                        console.log(`  Full stored client:`, JSON.stringify(clientToStore, null, 2));
+                        return data;
+                    } else {
+                        throw new Error(data.error || 'Failed to generate message');
+                    }
+                });
+            });
+            
+            Promise.all(promises).then(() => {
+                // Show preview
+                displayMessagePreview();
+                // Show AI chat section
+                document.getElementById('aiChatSection').style.display = 'block';
+                // Show send button
+                document.getElementById('sendMessagesBtn').style.display = 'inline-block';
+                // Add initial assistant message
+                addChatMessage('assistant', 'Messages generated! Review them below. You can ask me to make changes if needed.');
+            }).catch(error => {
+                alert('Error generating messages: ' + error.message);
+            });
+        }
+        
+        function displayMessagePreview() {
+            const previewList = document.getElementById('messagePreviewList');
+            previewList.innerHTML = '';
+            
+            Object.values(generatedMessages).forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'message-preview-item';
+                div.innerHTML = `
+                    <div class="message-preview-item-name">${item.client.parent_name}</div>
+                    <div class="message-preview-item-text">${item.message}</div>
+                `;
+                previewList.appendChild(div);
+            });
+            
+            document.getElementById('previewSection').style.display = 'block';
+        }
+        
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage('user', message);
+            conversationHistory.push({"role": "user", "content": message});
+            input.value = '';
+            
+            // Get current template and regenerate
+            const template = document.getElementById('messageTemplate').value;
+            const teacherName = document.getElementById('teacherName').value || 'your teacher';
+            
+            // Show loading
+            addChatMessage('assistant', 'Regenerating messages based on your feedback...');
+            
+    // Regenerate messages with conversation context - using captured variables
+            const promises = composerClients.map((client, index) => {
+                // Capture client data immediately to avoid closure issues
+                const clientId = client.parent_id;
+                const clientName = client.parent_name;
+                const clientEmail = client.email;
+                const clientPhone = client.phone;
+                const clientStudents = client.students || [];
+                
+                const studentName = clientStudents.length > 0 ? clientStudents[0].student_name : clientName;
+                // Extract first name only (split by space and take first part)
+                const parentFirstName = clientName.split(' ')[0];
+                const studentFirstName = studentName.split(' ')[0];
+                const context = {
+                    parent_name: parentFirstName,
+                    student_name: studentFirstName,
+                    teacher_name: teacherName,
+                    additional_info: `Student: ${studentFirstName}, Parent: ${parentFirstName}`
+                };
+        
+        return fetch('/api/generate-message', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                template: template,
+                context: context,
+                conversation_history: conversationHistory
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Use captured variables to ensure data is preserved correctly
+                const clientToStore = {
+                    parent_id: clientId,
+                    parent_name: clientName,
+                    email: clientEmail,
+                    phone: clientPhone,
+                    students: clientStudents
+                };
+                generatedMessages[clientId] = {
+                    message: data.message,
+                    client: clientToStore  // Store complete client object with captured values
+                };
+                console.log(`[${index}] Regenerated message:`, clientToStore.parent_name, 'Phone:', clientToStore.phone);
+                return data.message;
+            }
+        });
+    });
+            
+            Promise.all(promises).then(messages => {
+                // Remove loading message
+                const chatMessages = document.getElementById('chatMessages');
+                if (chatMessages.lastChild && chatMessages.lastChild.textContent.includes('Regenerating')) {
+                    chatMessages.removeChild(chatMessages.lastChild);
+                }
+                
+                // Add assistant response
+                addChatMessage('assistant', 'Messages updated! Check the preview below.');
+                displayMessagePreview();
+            }).catch(error => {
+                addChatMessage('assistant', 'Error updating messages: ' + error.message);
+            });
+        }
+        
+        function addChatMessage(role, content) {
+            const chatMessages = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-message ' + role;
+            div.textContent = content;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+        
+        function sendPersonalizedMessages() {
+            // Debug: Check what we have
+            console.log('sendPersonalizedMessages called');
+            console.log('generatedMessages:', generatedMessages);
+            console.log('Number of generated messages:', Object.keys(generatedMessages).length);
+            
+            if (Object.keys(generatedMessages).length === 0) {
+                alert('No messages generated yet. Please generate personalized messages first.');
+                return;
+            }
+            
+            // Ask which method to use - handle null (user cancelled)
+            const messageTypeInput = prompt('Send via SMS, WhatsApp, or Email?', 'email');
+            if (!messageTypeInput) {
+                return; // User cancelled
+            }
+            
+            const messageType = messageTypeInput.trim().toLowerCase();
+            
+            // Validate input - handle variations like "whats app", "text", etc.
+            let normalizedType = null;
+            if (messageType.includes('sms') || messageType.includes('text')) {
+                normalizedType = 'sms';
+            } else if (messageType.includes('whatsapp') || messageType.includes('whats app') || messageType.includes('wa')) {
+                normalizedType = 'whatsapp';
+            } else if (messageType.includes('email') || messageType.includes('mail')) {
+                normalizedType = 'email';
+            }
+            
+            if (!normalizedType) {
+                alert('Invalid option. Please choose: SMS, WhatsApp, or Email');
+                return;
+            }
+            
+            // DO NOT close composer yet - we need generatedMessages to still be available
+            // We'll close it after creating the queue
+            
+            // Create queue items from generated messages
+            const queueItems = [];
+            const missingContacts = [];
+            
+            console.log('Processing generatedMessages for sending...');
+            console.log('Total messages in generatedMessages:', Object.keys(generatedMessages).length);
+            console.log('Full generatedMessages object:', JSON.stringify(generatedMessages, null, 2));
+            
+            Object.values(generatedMessages).forEach((item, index) => {
+                // Debug: log the full client object structure
+                console.log(`\n=== Processing client ${index + 1} ===`);
+                console.log(`Full item:`, JSON.stringify(item, null, 2));
+                console.log(`item.client:`, JSON.stringify(item.client, null, 2));
+                
+                let contact = null;
+                if (normalizedType === 'email') {
+                    contact = item.client.email || item.client.primary_email;
+                    console.log(`  Looking for email: item.client.email=${item.client.email}, item.client.primary_email=${item.client.primary_email}`);
+                } else {
+                    // Try both phone and primary_phone_e164
+                    contact = item.client.phone || item.client.primary_phone_e164 || item.client.primary_phone;
+                    console.log(`  Looking for phone: item.client.phone=${item.client.phone}, item.client.primary_phone_e164=${item.client.primary_phone_e164}, item.client.primary_phone=${item.client.primary_phone}`);
+                }
+                
+                // Debug logging
+                console.log(`Client name: ${item.client.parent_name || item.client.name || 'UNKNOWN'}`);
+                console.log(`Message type: ${normalizedType}`);
+                console.log(`Contact value found:`, contact);
+                console.log(`Contact type:`, typeof contact);
+                console.log(`Contact is null:`, contact === null);
+                console.log(`Contact is undefined:`, contact === undefined);
+                
+                // Convert to string and check if contact exists and is not empty/null
+                // Handle null, undefined, empty string, and string representations of null
+                let contactStr = '';
+                
+                console.log(`  Converting contact to string...`);
+                console.log(`    contact value:`, contact);
+                console.log(`    contact != null:`, contact != null);
+                console.log(`    contact !== undefined:`, contact !== undefined);
+                console.log(`    contact !== '':`, contact !== '');
+                
+                // First check if contact is actually a valid value (not null, undefined, or empty)
+                if (contact != null && contact !== undefined && contact !== '') {
+                    // Convert to string and trim
+                    const tempStr = String(contact).trim();
+                    console.log(`    After String().trim():`, tempStr);
+                    // Check it's not a string representation of null/undefined
+                    if (tempStr !== '' && 
+                        tempStr !== 'null' && 
+                        tempStr !== 'None' && 
+                        tempStr !== 'undefined' &&
+                        tempStr !== 'NoneType') {
+                        contactStr = tempStr;
+                        console.log(`    contactStr set to:`, contactStr);
+                    } else {
+                        console.log(`    tempStr failed validation checks`);
+                    }
+                } else {
+                    console.log(`    contact failed initial null/undefined/empty checks`);
+                }
+                
+                // Additional check: if contact was explicitly null/undefined, contactStr should be empty
+                if (contact === null || contact === undefined) {
+                    contactStr = '';
+                    console.log(`    contact was null/undefined, setting contactStr to empty`);
+                }
+                
+                console.log(`  Final contactStr:`, contactStr);
+                console.log(`  contactStr.length:`, contactStr ? contactStr.length : 0);
+                
+                // Check if contact is valid (not empty, not 'null', not 'None', not 'undefined')
+                // Phone numbers should have some content, emails should contain @
+                const isValid = contactStr && 
+                                contactStr.length > 0 &&
+                                contactStr !== 'null' && 
+                                contactStr !== 'None' && 
+                                contactStr !== 'undefined' &&
+                                (normalizedType === 'email' ? contactStr.includes('@') : true);
+                
+                console.log(`  Validation result:`, isValid);
+                console.log(`    contactStr truthy:`, !!contactStr);
+                console.log(`    length > 0:`, contactStr ? contactStr.length > 0 : false);
+                console.log(`    not 'null':`, contactStr !== 'null');
+                console.log(`    not 'None':`, contactStr !== 'None');
+                console.log(`    not 'undefined':`, contactStr !== 'undefined');
+                if (normalizedType === 'email') {
+                    console.log(`    includes @:`, contactStr.includes('@'));
+                }
+                
+                if (isValid) {
+                    queueItems.push({
+                        parentId: item.client.parent_id,
+                        name: item.client.parent_name || item.client.name,
+                        contact: contactStr,
+                        message: item.message,  // Store custom message
+                        status: 'pending'
+                    });
+                    console.log(`✓ Added to queue: ${item.client.parent_name || item.client.name} - ${contactStr}`);
+                } else {
+                    console.warn(`✗ Skipping ${item.client.parent_name || item.client.name} - invalid contact`);
+                    console.warn(`  Contact value:`, contact);
+                    console.warn(`  Normalized string:`, contactStr);
+                    console.warn(`  Full client:`, JSON.stringify(item.client, null, 2));
+                    missingContacts.push(item.client.parent_name || item.client.name || 'Unknown');
+                }
+            });
+            
+            console.log(`Queue items created: ${queueItems.length}, Missing contacts: ${missingContacts.length}`);
+            console.log(`generatedMessages still has ${Object.keys(generatedMessages).length} items after processing`);
+            
+            // NOW we can close the composer since we've extracted all the data we need
+            closeMessageComposer();
+            
+            if (queueItems.length === 0) {
+                const contactType = normalizedType === 'email' ? 'email addresses' : 'phone numbers';
+                const missingList = missingContacts.length > 0 ? '\n\nClients missing ' + contactType + ':\n- ' + missingContacts.slice(0, 10).join('\n- ') + (missingContacts.length > 10 ? '\n... and ' + (missingContacts.length - 10) + ' more' : '') : '';
+                const suggestion = normalizedType === 'phone' ? '\n\nTip: Try using Email instead if clients have email addresses.' : '';
+                console.error('No valid contacts found. Debug info:', {
+                    generatedMessagesCount: Object.keys(generatedMessages).length,
+                    missingContacts: missingContacts,
+                    normalizedType: normalizedType
+                });
+                alert(`No valid ${contactType} found for selected clients.${missingList}${suggestion}\n\nPlease check the browser console (F12) for debugging information.`);
+                return;
+            }
+            
+            if (missingContacts.length > 0) {
+                console.log(`Warning: ${missingContacts.length} clients missing ${normalizedType === 'email' ? 'email' : 'phone'}:`, missingContacts);
+            }
+            
+            // Initialize message queue with custom messages
+            console.log('Initializing message queue with', queueItems.length, 'items');
+            messageQueue.type = normalizedType;
+            messageQueue.items = queueItems;
+            messageQueue.currentIndex = -1;
+            messageQueue.customMessages = true; // Flag to use custom messages
+            
+            showMessageQueue();
+            updateQueueDisplay();
+            console.log('Message queue initialized successfully');
+        }
+    </script>
+    
+</body>
+</html>
+
+<!-- Message Composer Modal -->
+<div class="message-composer-modal" id="messageComposerModal">
+    <div class="composer-content">
+        <div class="composer-header">
+            <h2>💬 Compose Message</h2>
+            <button class="composer-close" onclick="closeMessageComposer()">×</button>
+        </div>
+        
+        <div class="composer-body">
+            <div class="composer-section">
+                <label>Message Template (use {parent_name}, {student_name}, {teacher_name} as placeholders):</label>
+                <textarea id="messageTemplate" rows="6" placeholder="Hi {parent_name}, this is regarding {student_name}'s lessons with {teacher_name}..."></textarea>
+            </div>
+            
+            <div class="composer-section">
+                <label>Teacher Name:</label>
+                <input type="text" id="teacherName" placeholder="e.g., Sarah Johnson" value="Sarah Johnson">
+            </div>
+            
+            <div class="composer-section">
+                <button class="composer-btn primary" onclick="generatePersonalizedMessages()">✨ Generate Personalized Messages</button>
+            </div>
+            
+            <div class="composer-section" id="aiChatSection" style="display: none;">
+                <label>AI Conversation (refine your message):</label>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-container">
+                    <input type="text" id="chatInput" placeholder="Type your feedback or request changes..." onkeypress="handleChatKeyPress(event)">
+                    <button class="composer-btn" onclick="sendChatMessage()">Send</button>
+                </div>
+            </div>
+            
+            <div class="composer-section" id="previewSection" style="display: none;">
+                <label>Preview Messages:</label>
+                <div class="message-preview-list" id="messagePreviewList"></div>
+            </div>
+        </div>
+        
+        <div class="composer-footer">
+            <button class="composer-btn secondary" onclick="closeMessageComposer()">Cancel</button>
+            <button class="composer-btn primary" id="sendMessagesBtn" onclick="sendPersonalizedMessages()" style="display: none;">📤 Send Messages</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.message-composer-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.message-composer-modal.active {
+    display: flex;
+}
+
+.composer-content {
+    background: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.composer-header {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.composer-header h2 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.composer-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #7f8c8d;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+}
+
+.composer-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.composer-section {
+    margin-bottom: 20px;
+}
+
+.composer-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.composer-section textarea,
+.composer-section input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.composer-section textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.chat-messages {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.chat-message {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.chat-message.user {
+    background: #3498db;
+    color: white;
+    margin-left: 20%;
+}
+
+.chat-message.assistant {
+    background: white;
+    border: 1px solid #ddd;
+    margin-right: 20%;
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input-container input {
+    flex: 1;
+}
+
+.message-preview-list {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+}
+
+.message-preview-item {
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid #3498db;
+}
+
+.message-preview-item-name {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #2c3e50;
+}
+
+.message-preview-item-text {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.composer-footer {
+    padding: 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.composer-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.composer-btn.primary {
+    background: #3498db;
+    color: white;
+}
+
+.composer-btn.primary:hover {
+    background: #2980b9;
+}
+
+.composer-btn.secondary {
+    background: #95a5a6;
+    color: white;
+}
+
+.composer-btn.secondary:hover {
+    background: #7f8c8d;
+}
+</style>
+
+<!-- 
+    NOTE: Duplicate function definitions removed.
+    All message composer functions are defined in the main script block above (lines ~926-1265).
+    The duplicate functions below were overriding the correct implementations and have been removed.
+-->
+<script>
+// All message composer functions are already defined in the main script block above.
+// This script block is intentionally empty to avoid duplicate function definitions.
+</script>
+

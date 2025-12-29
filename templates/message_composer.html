@@ -1,0 +1,233 @@
+<!-- Message Composer Modal -->
+<div class="message-composer-modal" id="messageComposerModal">
+    <div class="composer-content">
+        <div class="composer-header">
+            <h2>💬 Compose Message</h2>
+            <button class="composer-close" onclick="closeMessageComposer()">×</button>
+        </div>
+        
+        <div class="composer-body">
+            <div class="composer-section">
+                <label>Message Template (use {parent_name}, {student_name}, {teacher_name} as placeholders):</label>
+                <textarea id="messageTemplate" rows="6" placeholder="Hi {parent_name}, this is regarding {student_name}'s lessons with {teacher_name}..."></textarea>
+            </div>
+            
+            <div class="composer-section">
+                <label>Teacher Name:</label>
+                <input type="text" id="teacherName" placeholder="e.g., Sarah Johnson" value="Sarah Johnson">
+            </div>
+            
+            <div class="composer-section">
+                <button class="composer-btn primary" onclick="generatePersonalizedMessages()">✨ Generate Personalized Messages</button>
+            </div>
+            
+            <div class="composer-section" id="aiChatSection" style="display: none;">
+                <label>AI Conversation (refine your message):</label>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-container">
+                    <input type="text" id="chatInput" placeholder="Type your feedback or request changes..." onkeypress="handleChatKeyPress(event)">
+                    <button class="composer-btn" onclick="sendChatMessage()">Send</button>
+                </div>
+            </div>
+            
+            <div class="composer-section" id="previewSection" style="display: none;">
+                <label>Preview Messages:</label>
+                <div class="message-preview-list" id="messagePreviewList"></div>
+            </div>
+        </div>
+        
+        <div class="composer-footer">
+            <button class="composer-btn secondary" onclick="closeMessageComposer()">Cancel</button>
+            <button class="composer-btn primary" id="sendMessagesBtn" onclick="sendPersonalizedMessages()" style="display: none;">📤 Send Messages</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.message-composer-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+}
+
+.message-composer-modal.active {
+    display: flex;
+}
+
+.composer-content {
+    background: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.composer-header {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.composer-header h2 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.composer-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #7f8c8d;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+}
+
+.composer-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.composer-section {
+    margin-bottom: 20px;
+}
+
+.composer-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.composer-section textarea,
+.composer-section input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.composer-section textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.chat-messages {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.chat-message {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.chat-message.user {
+    background: #3498db;
+    color: white;
+    margin-left: 20%;
+}
+
+.chat-message.assistant {
+    background: white;
+    border: 1px solid #ddd;
+    margin-right: 20%;
+}
+
+.chat-input-container {
+    display: flex;
+    gap: 10px;
+}
+
+.chat-input-container input {
+    flex: 1;
+}
+
+.message-preview-list {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+}
+
+.message-preview-item {
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border-left: 4px solid #3498db;
+}
+
+.message-preview-item-name {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #2c3e50;
+}
+
+.message-preview-item-text {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.composer-footer {
+    padding: 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.composer-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.composer-btn.primary {
+    background: #3498db;
+    color: white;
+}
+
+.composer-btn.primary:hover {
+    background: #2980b9;
+}
+
+.composer-btn.secondary {
+    background: #95a5a6;
+    color: white;
+}
+
+.composer-btn.secondary:hover {
+    background: #7f8c8d;
+}
+</style>
+

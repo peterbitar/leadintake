@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ parent.first_name }} {{ parent.last_name }} - Client Details</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .student-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .student-card.is-parent {
+            border-left: 4px solid #e74c3c;
+            background: #fdeaea;
+        }
+        
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .student-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .student-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .is-parent-toggle {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #7f8c8d;
+            cursor: pointer;
+        }
+        
+        .is-parent-toggle input[type="checkbox"] {
+            cursor: pointer;
+        }
+        
+        .subscription-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .subscription-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .service-code {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        
+        .pipeline-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .pipeline-lead { background: #f39c12; color: white; }
+        .pipeline-trial-scheduled { background: #3498db; color: white; }
+        .pipeline-trial { background: #3498db; color: white; }
+        .pipeline-post_trial { background: #16a085; color: white; }
+        .pipeline-active { background: #2ecc71; color: white; }
+        .pipeline-lost { background: #e74c3c; color: white; }
+        .pipeline-stopped { background: #95a5a6; color: white; }
+        .pipeline-paused { background: #9b59b6; color: white; }
+        
+        .trial-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-left: 10px;
+        }
+        
+        .edit-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .edit-btn:hover {
+            background: #2980b9;
+        }
+        
+        .edit-form {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background: #ecf0f1;
+            border-radius: 4px;
+        }
+        
+        .edit-form.active {
+            display: block;
+        }
+        
+        .edit-form.active {
+            display: block;
+        }
+        
+        .edit-form input,
+        .edit-form select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .edit-form button {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 6px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+        
+        .edit-form button.cancel {
+            background: #95a5a6;
+        }
+        
+        .edit-form button:hover {
+            opacity: 0.9;
+        }
+        
+        .editable-field {
+            position: relative;
+        }
+        
+        .save-message {
+            display: none;
+            color: #2ecc71;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .save-message.show {
+            display: inline;
+        }
+        
+        .contact-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            color: white;
+        }
+        
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            opacity: 0.9;
+        }
+        
+        .contact-btn.call {
+            background: #2ecc71;
+        }
+        
+        .contact-btn.sms {
+            background: #3498db;
+        }
+        
+        .contact-btn.whatsapp {
+            background: #25D366;
+        }
+        
+        .contact-btn.email {
+            background: #e74c3c;
+        }
+        
+        .contact-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        
+        .contact-btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Clients</a>
+        
+        <div class="card">
+            <h2>Client Information</h2>
+            <div class="info-grid">
+                <div class="info-item editable-field">
+                    <div class="info-label">Name <button class="edit-btn" onclick="toggleEdit('parent-name')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                    <div class="info-value" id="parent-name">{{ parent.first_name }} {{ parent.last_name }}</div>
+                    <div class="edit-form" id="edit-parent-name">
+                        <input type="text" id="parent-first-name" value="{{ parent.first_name }}" placeholder="First Name">
+                        <input type="text" id="parent-last-name" value="{{ parent.last_name or '' }}" placeholder="Last Name">
+                        <button onclick="saveParentName()">Save</button>
+                        <button class="cancel" onclick="toggleEdit('parent-name')">Cancel</button>
+                    </div>
+                </div>
+                <div class="info-item editable-field">
+                    <div class="info-label">Email <button class="edit-btn" onclick="toggleEdit('parent-email')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                    <div class="info-value" id="parent-email">{{ parent.primary_email or '(not set)' }}</div>
+                    <div class="edit-form" id="edit-parent-email">
+                        <input type="email" id="parent-email-input" value="{{ parent.primary_email or '' }}" placeholder="Email">
+                        <button onclick="saveParentField('primary_email', 'parent-email-input')">Save</button>
+                        <button class="cancel" onclick="toggleEdit('parent-email')">Cancel</button>
+                    </div>
+                </div>
+                <div class="info-item editable-field">
+                    <div class="info-label">Phone <button class="edit-btn" onclick="toggleEdit('parent-phone')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                    <div class="info-value" id="parent-phone">{{ parent.primary_phone_e164 or '(not set)' }}</div>
+                    <div class="edit-form" id="edit-parent-phone">
+                        <input type="tel" id="parent-phone-input" value="{{ parent.primary_phone_e164 or '' }}" placeholder="Phone (E.164 format)">
+                        <button onclick="saveParentField('primary_phone_e164', 'parent-phone-input')">Save</button>
+                        <button class="cancel" onclick="toggleEdit('parent-phone')">Cancel</button>
+                    </div>
+                </div>
+                <div class="info-item editable-field">
+                    <div class="info-label">Language <button class="edit-btn" onclick="toggleEdit('parent-language')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                    <div class="info-value" id="parent-language">{{ parent.language or '(not set)' }}</div>
+                    <div class="edit-form" id="edit-parent-language">
+                        <input type="text" id="parent-language-input" value="{{ parent.language or '' }}" placeholder="Language">
+                        <button onclick="saveParentField('language', 'parent-language-input')">Save</button>
+                        <button class="cancel" onclick="toggleEdit('parent-language')">Cancel</button>
+                    </div>
+                </div>
+                <div class="info-item editable-field">
+                    <div class="info-label">Postal Code <button class="edit-btn" onclick="toggleEdit('parent-postal-code')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                    <div class="info-value" id="parent-postal-code">{{ parent.postal_code or '(not set)' }}</div>
+                    <div class="edit-form" id="edit-parent-postal-code">
+                        <input type="text" id="parent-postal-code-input" value="{{ parent.postal_code or '' }}" placeholder="Postal Code">
+                        <button onclick="saveParentField('postal_code', 'parent-postal-code-input')">Save</button>
+                        <button class="cancel" onclick="toggleEdit('parent-postal-code')">Cancel</button>
+                    </div>
+                </div>
+                <div class="info-item editable-field">
+                    <div class="info-label">Preferred Channel <button class="edit-btn" onclick="toggleEdit('parent-preferred-channel')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                    <div class="info-value" id="parent-preferred-channel">{{ parent.preferred_channel or '(not set)' }}</div>
+                    <div class="edit-form" id="edit-parent-preferred-channel">
+                        <select id="parent-preferred-channel-select">
+                            <option value="">(not set)</option>
+                            <option value="email" {% if parent.preferred_channel == 'email' %}selected{% endif %}>Email</option>
+                            <option value="sms" {% if parent.preferred_channel == 'sms' %}selected{% endif %}>SMS</option>
+                            <option value="whatsapp" {% if parent.preferred_channel == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+                            <option value="phone" {% if parent.preferred_channel == 'phone' %}selected{% endif %}>Phone</option>
+                        </select>
+                        <button onclick="saveParentField('preferred_channel', 'parent-preferred-channel-select')">Save</button>
+                        <button class="cancel" onclick="toggleEdit('parent-preferred-channel')">Cancel</button>
+                    </div>
+                </div>
+                <div class="info-item editable-field">
+                    <div class="info-label">Status <button class="edit-btn" onclick="toggleEdit('parent-status')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                    <div class="info-value" id="parent-status">{{ parent.status }}</div>
+                    <div class="edit-form" id="edit-parent-status">
+                        <select id="parent-status-select">
+                            <option value="new" {% if parent.status == 'new' %}selected{% endif %}>New</option>
+                            <option value="trial_scheduled" {% if parent.status == 'trial_scheduled' %}selected{% endif %}>Trial Scheduled</option>
+                            <option value="active" {% if parent.status == 'active' %}selected{% endif %}>Active</option>
+                            <option value="stopped" {% if parent.status == 'stopped' %}selected{% endif %}>Stopped</option>
+                            <option value="lost" {% if parent.status == 'lost' %}selected{% endif %}>Lost</option>
+                            <option value="post_trial" {% if parent.status == 'post_trial' %}selected{% endif %}>Post Trial</option>
+                        </select>
+                        <button onclick="saveParentField('status', 'parent-status-select')">Save</button>
+                        <button class="cancel" onclick="toggleEdit('parent-status')">Cancel</button>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Created</div>
+                    <div class="info-value">{{ parent.created_at[:10] if parent.created_at else 'N/A' }}</div>
+                </div>
+            </div>
+            
+            <div class="contact-actions">
+                {% if parent.primary_phone_e164 %}
+                <a href="tel:{{ parent.primary_phone_e164 }}" class="contact-btn call" target="_blank">
+                    📞 Call
+                </a>
+                <a href="sms:{{ parent.primary_phone_e164 }}" class="contact-btn sms" target="_blank">
+                    💬 SMS
+                </a>
+                <a href="https://wa.me/{{ parent.primary_phone_e164|replace('+', '') }}" class="contact-btn whatsapp" target="_blank">
+                    💚 WhatsApp
+                </a>
+                {% else %}
+                <button class="contact-btn call" disabled title="No phone number available">📞 Call</button>
+                <button class="contact-btn sms" disabled title="No phone number available">💬 SMS</button>
+                <button class="contact-btn whatsapp" disabled title="No phone number available">💚 WhatsApp</button>
+                {% endif %}
+                
+                {% if parent.primary_email %}
+                <a href="mailto:{{ parent.primary_email }}?subject=Beatbunch Music Lessons" class="contact-btn email" target="_blank">
+                    📧 Email
+                </a>
+                {% else %}
+                <button class="contact-btn email" disabled title="No email available">📧 Email</button>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">Students ({{ students|length }})</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="showMergeStudentsModal()" style="background: #9b59b6; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                        🔀 Merge Students
+                    </button>
+                    <button onclick="showAddStudentModal()" style="background: #2ecc71; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">
+                        + Add Student
+                    </button>
+                </div>
+            </div>
+            {% for student in students %}
+            <div class="student-card {% if student.parent_id == student.student_id %}is-parent{% endif %}">
+                <div class="student-header">
+                    <div class="student-name">
+                        <a href="/student/{{ student.student_id }}" style="color: inherit; text-decoration: none;">
+                            {{ student.first_name }}{% if student.last_name %} {{ student.last_name }}{% endif %}
+                        </a>
+                    </div>
+                    <div class="student-actions">
+                        <label class="is-parent-toggle">
+                            <input type="checkbox" class="is-parent-checkbox" 
+                                   data-student-id="{{ student.student_id }}"
+                                   data-parent-id="{{ parent.parent_id }}"
+                                   {% if student.parent_id == student.student_id %}checked{% endif %}
+                                   onchange="toggleStudentAsParent(this)">
+                            <span>Is Parent</span>
+                        </label>
+                        <button onclick="deleteStudent('{{ student.student_id }}', '{{ student.first_name }}{% if student.last_name %} {{ student.last_name }}{% endif %}')" 
+                                style="background: #e74c3c; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; margin-left: 10px;"
+                                title="Delete student and all subscriptions">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                <div class="info-grid" style="margin-top: 10px;">
+                    <div class="info-item editable-field">
+                        <div class="info-label">First Name <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-first-name')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-first-name">{{ student.first_name }}</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-first-name">
+                            <input type="text" id="student-{{ student.student_id }}-first-name-input" value="{{ student.first_name }}" placeholder="First Name">
+                            <button onclick="saveStudentField('{{ student.student_id }}', 'first_name', 'student-{{ student.student_id }}-first-name-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-first-name')">Cancel</button>
+                        </div>
+                    </div>
+                    <div class="info-item editable-field">
+                        <div class="info-label">Last Name <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-last-name')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-last-name">{% if student.last_name %}{{ student.last_name }}{% else %}(not set){% endif %}</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-last-name">
+                            <input type="text" id="student-{{ student.student_id }}-last-name-input" value="{{ student.last_name or '' }}" placeholder="Last Name">
+                            <button onclick="saveStudentField('{{ student.student_id }}', 'last_name', 'student-{{ student.student_id }}-last-name-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-last-name')">Cancel</button>
+                        </div>
+                    </div>
+                    <div class="info-item editable-field">
+                        <div class="info-label">Added Date <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-added-date')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-added-date">
+                            {% if student.added_date %}
+                                {{ student.added_date[:10] if student.added_date|length > 10 else student.added_date }}
+                            {% else %}
+                                (not set)
+                            {% endif %}
+                        </div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-added-date">
+                            <input type="date" id="student-{{ student.student_id }}-added-date-input" 
+                                   value="{{ student.added_date[:10] if student.added_date and student.added_date|length > 10 else (student.added_date if student.added_date else '') }}" 
+                                   placeholder="YYYY-MM-DD">
+                            <button onclick="saveStudentField('{{ student.student_id }}', 'added_date', 'student-{{ student.student_id }}-added-date-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-added-date')">Cancel</button>
+                        </div>
+                    </div>
+                    {% if student.age_years %}
+                    <div class="info-item editable-field">
+                        <div class="info-label">Age <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-age')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-age">{{ student.age_years }} years</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-age">
+                            <input type="number" step="0.5" id="student-{{ student.student_id }}-age-input" value="{{ student.age_years }}" placeholder="Age (years)">
+                            <button onclick="saveStudentField('{{ student.student_id }}', 'age_years', 'student-{{ student.student_id }}-age-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-age')">Cancel</button>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="info-item editable-field">
+                        <div class="info-label">Age <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-age')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-age">(not set)</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-age">
+                            <input type="number" step="0.5" id="student-{{ student.student_id }}-age-input" value="" placeholder="Age (years)">
+                            <button onclick="saveStudentField('{{ student.student_id }}', 'age_years', 'student-{{ student.student_id }}-age-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-age')">Cancel</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if student.program_interest %}
+                    <div class="info-item editable-field">
+                        <div class="info-label">Program Interest <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-program')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-program">{{ student.program_interest }}</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-program">
+                            <input type="text" id="student-{{ student.student_id }}-program-input" value="{{ student.program_interest }}" placeholder="Program Interest">
+                            <button onclick="saveStudentField('{{ student.student_id }}', 'program_interest', 'student-{{ student.student_id }}-program-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-program')">Cancel</button>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="info-item editable-field">
+                        <div class="info-label">Program Interest <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-program')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-program">(not set)</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-program">
+                            <input type="text" id="student-{{ student.student_id }}-program-input" value="" placeholder="Program Interest">
+                            <button onclick="saveStudentField('{{ student.student_id }}', 'program_interest', 'student-{{ student.student_id }}-program-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-program')">Cancel</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="info-item editable-field">
+                        <div class="info-label">Teacher <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-teacher')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-teacher">{{ student.teacher_name or '(not set)' }}</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-teacher">
+                            <select id="student-{{ student.student_id }}-teacher-select">
+                                <option value="">(not set)</option>
+                                {% for teacher in teachers %}
+                                <option value="{{ teacher.teacher_id }}" {% if student.teacher_id == teacher.teacher_id %}selected{% endif %}>{{ teacher.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button onclick="saveStudentTeacher('{{ student.student_id }}', 'student-{{ student.student_id }}-teacher-select')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-teacher')">Cancel</button>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Subscriptions</div>
+                        <div class="info-value">{{ student.subscription_count }}</div>
+                    </div>
+                    {% if student.class_day or student.class_time %}
+                    <div class="info-item editable-field">
+                        <div class="info-label">Class Schedule <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-schedule')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-schedule">
+                            {% if student.class_day and student.class_time %}
+                                {{ student.class_day }} at {{ student.class_time }}
+                            {% elif student.class_day %}
+                                {{ student.class_day }}
+                            {% elif student.class_time %}
+                                {{ student.class_time }}
+                            {% endif %}
+                        </div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-schedule">
+                            <input type="text" id="student-{{ student.student_id }}-class-day-input" value="{{ student.class_day or '' }}" placeholder="Day (e.g., Monday, Tuesday)">
+                            <input type="text" id="student-{{ student.student_id }}-class-time-input" value="{{ student.class_time or '' }}" placeholder="Time (e.g., 3:00 PM, 4:30 PM)">
+                            <button onclick="saveStudentSchedule('{{ student.student_id }}', 'student-{{ student.student_id }}-class-day-input', 'student-{{ student.student_id }}-class-time-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-schedule')">Cancel</button>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="info-item editable-field">
+                        <div class="info-label">Class Schedule <button class="edit-btn" onclick="toggleEdit('student-{{ student.student_id }}-schedule')" style="margin-left: 5px; padding: 2px 8px; font-size: 10px;">Edit</button></div>
+                        <div class="info-value" id="student-{{ student.student_id }}-schedule">(not set)</div>
+                        <div class="edit-form" id="edit-student-{{ student.student_id }}-schedule">
+                            <input type="text" id="student-{{ student.student_id }}-class-day-input" value="" placeholder="Day (e.g., Monday, Tuesday)">
+                            <input type="text" id="student-{{ student.student_id }}-class-time-input" value="" placeholder="Time (e.g., 3:00 PM, 4:30 PM)">
+                            <button onclick="saveStudentSchedule('{{ student.student_id }}', 'student-{{ student.student_id }}-class-day-input', 'student-{{ student.student_id }}-class-time-input')">Save</button>
+                            <button class="cancel" onclick="toggleEdit('student-{{ student.student_id }}-schedule')">Cancel</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div style="font-size: 12px; color: #7f8c8d; font-weight: bold;">Services ({{ student.subscription_count }}):</div>
+                        <button onclick="showAddSubscriptionModal('{{ student.student_id }}', '{{ student.first_name }}')" style="background: #3498db; color: white; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 11px;">
+                            + Add Service
+                        </button>
+                    </div>
+                {% if student.subscription_count > 0 %}
+                    {% for sub in subscriptions %}
+                        {% if sub.student_id == student.student_id %}
+                        <div style="font-size: 13px; color: #555; margin-bottom: 8px; padding: 8px; background: #f8f9fa; border-radius: 4px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <strong>{{ sub.service_code }}</strong>
+                                    {% if sub.is_trial %}
+                                    <span style="background: #e74c3c; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px;">Trial</span>
+                                    {% endif %}
+                                    {% if sub.duration_min %}
+                                    <span style="color: #7f8c8d;">({{ sub.duration_min }} min)</span>
+                                    {% endif %}
+                                    {% if sub.pipeline_stage == 'active' %}
+                                    <span style="background: #2ecc71; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px;">Active</span>
+                                    {% endif %}
+                                </div>
+                                <button onclick="deleteSubscription('{{ sub.subscription_id }}', '{{ sub.service_code }}')" 
+                                        style="background: #e74c3c; color: white; border: none; padding: 2px 8px; border-radius: 3px; cursor: pointer; font-size: 10px;"
+                                        title="Delete subscription">
+                                    ×
+                                </button>
+                            </div>
+                            {% if sub.pipeline_stage == 'active' %}
+                            <div style="margin-top: 8px; padding: 8px; background: #e8f5e9; border-radius: 4px; border-left: 3px solid #2ecc71;">
+                                <div style="font-size: 11px; color: #7f8c8d; margin-bottom: 5px; font-weight: bold;">Class Schedule (for this service):</div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end;">
+                                    <div>
+                                        <label style="font-size: 11px; color: #7f8c8d; display: block; margin-bottom: 3px;">Day</label>
+                                        <input type="text" id="sub-{{ sub.subscription_id }}-class-day" 
+                                               value="{{ sub.class_day or '' }}"
+                                               placeholder="e.g., Monday"
+                                               onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'class_day', this.value)"
+                                               style="width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 11px; color: #7f8c8d; display: block; margin-bottom: 3px;">Time</label>
+                                        <input type="text" id="sub-{{ sub.subscription_id }}-class-time" 
+                                               value="{{ sub.class_time or '' }}"
+                                               placeholder="e.g., 3:00 PM"
+                                               onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'class_time', this.value)"
+                                               style="width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                                    </div>
+                                    <div style="font-size: 10px; color: #7f8c8d; padding-bottom: 4px;">
+                                        {% if sub.class_day or sub.class_time %}
+                                        ✓ Scheduled
+                                        {% else %}
+                                        Not scheduled
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px;">
+                                <div>
+                                    <label style="font-size: 11px; color: #7f8c8d; display: block; margin-bottom: 3px;">Pipeline Stage</label>
+                                    <select id="sub-{{ sub.subscription_id }}-pipeline" 
+                                            onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'pipeline_stage', this.value)"
+                                            style="width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                                        <option value="lead" {% if sub.pipeline_stage == 'lead' %}selected{% endif %}>Lead</option>
+                                        <option value="trial_scheduled" {% if sub.pipeline_stage == 'trial_scheduled' %}selected{% endif %}>Trial Scheduled</option>
+                                        <option value="active" {% if sub.pipeline_stage == 'active' %}selected{% endif %}>Active</option>
+                                        <option value="stopped" {% if sub.pipeline_stage == 'stopped' %}selected{% endif %}>Stopped</option>
+                                        <option value="lost" {% if sub.pipeline_stage == 'lost' %}selected{% endif %}>Lost</option>
+                                        <option value="post_trial" {% if sub.pipeline_stage == 'post_trial' %}selected{% endif %}>Post Trial</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; color: #7f8c8d; display: block; margin-bottom: 3px;">Service Code</label>
+                                    <input type="text" id="sub-{{ sub.subscription_id }}-service-code" 
+                                           value="{{ sub.service_code }}"
+                                           onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'service_code', this.value)"
+                                           style="width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; color: #7f8c8d; display: block; margin-bottom: 3px;">Instrument</label>
+                                    <input type="text" id="sub-{{ sub.subscription_id }}-instrument" 
+                                           value="{{ sub.instrument or '' }}"
+                                           onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'instrument', this.value)"
+                                           style="width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; color: #7f8c8d; display: block; margin-bottom: 3px;">Duration (min)</label>
+                                    <select id="sub-{{ sub.subscription_id }}-duration" 
+                                            onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'duration_min', this.value)"
+                                            style="width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                                        <option value="">Not set</option>
+                                        <option value="30" {% if sub.duration_min == 30 %}selected{% endif %}>30 min</option>
+                                        <option value="45" {% if sub.duration_min == 45 %}selected{% endif %}>45 min</option>
+                                        <option value="60" {% if sub.duration_min == 60 %}selected{% endif %}>60 min</option>
+                                        <option value="90" {% if sub.duration_min == 90 %}selected{% endif %}>90 min</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size: 11px; color: #7f8c8d; display: block; margin-bottom: 3px;">Is Trial</label>
+                                    <select id="sub-{{ sub.subscription_id }}-is-trial" 
+                                            onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'is_trial', this.value)"
+                                            style="width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 11px;">
+                                        <option value="0" {% if not sub.is_trial %}selected{% endif %}>No</option>
+                                        <option value="1" {% if sub.is_trial %}selected{% endif %}>Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0;">Subscriptions ({{ subscriptions|length }})</h2>
+            </div>
+            {% for sub in subscriptions %}
+            <div class="subscription-item">
+                <div class="subscription-header">
+                    <div>
+                        <span class="service-code">{{ sub.service_code }}</span>
+                        {% if sub.is_trial %}
+                        <span class="trial-badge">Trial</span>
+                        {% endif %}
+                        <span style="margin-left: 10px; color: #7f8c8d; font-size: 14px;">
+                            → {{ sub.student_first_name }} {{ sub.student_last_name }}
+                        </span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <button onclick="deleteSubscription('{{ sub.subscription_id }}', '{{ sub.service_code }}')" 
+                                style="background: #e74c3c; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px;"
+                                title="Delete subscription">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px; font-weight: bold;">Pipeline Stage</label>
+                        <select id="sub-{{ sub.subscription_id }}-pipeline" 
+                                onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'pipeline_stage', this.value)"
+                                style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                            <option value="lead" {% if sub.pipeline_stage == 'lead' %}selected{% endif %}>Lead</option>
+                            <option value="trial_scheduled" {% if sub.pipeline_stage == 'trial_scheduled' %}selected{% endif %}>Trial Scheduled</option>
+                            <option value="active" {% if sub.pipeline_stage == 'active' %}selected{% endif %}>Active</option>
+                            <option value="stopped" {% if sub.pipeline_stage == 'stopped' %}selected{% endif %}>Stopped</option>
+                            <option value="lost" {% if sub.pipeline_stage == 'lost' %}selected{% endif %}>Lost</option>
+                            <option value="post_trial" {% if sub.pipeline_stage == 'post_trial' %}selected{% endif %}>Post Trial</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px; font-weight: bold;">Service Code</label>
+                        <input type="text" id="sub-{{ sub.subscription_id }}-service-code" 
+                               value="{{ sub.service_code }}"
+                               onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'service_code', this.value)"
+                               style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px; font-weight: bold;">Instrument</label>
+                        <input type="text" id="sub-{{ sub.subscription_id }}-instrument" 
+                               value="{{ sub.instrument or '' }}"
+                               onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'instrument', this.value)"
+                               style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px; font-weight: bold;">Duration</label>
+                        <select id="sub-{{ sub.subscription_id }}-duration" 
+                                onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'duration_min', this.value)"
+                                style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                            <option value="">Not set</option>
+                            <option value="30" {% if sub.duration_min == 30 %}selected{% endif %}>30 min</option>
+                            <option value="45" {% if sub.duration_min == 45 %}selected{% endif %}>45 min</option>
+                            <option value="60" {% if sub.duration_min == 60 %}selected{% endif %}>60 min</option>
+                            <option value="90" {% if sub.duration_min == 90 %}selected{% endif %}>90 min</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; color: #7f8c8d; display: block; margin-bottom: 5px; font-weight: bold;">Is Trial</label>
+                        <select id="sub-{{ sub.subscription_id }}-is-trial" 
+                                onchange="updateSubscriptionField('{{ sub.subscription_id }}', 'is_trial', this.value)"
+                                style="width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                            <option value="0" {% if not sub.is_trial %}selected{% endif %}>No</option>
+                            <option value="1" {% if sub.is_trial %}selected{% endif %}>Yes</option>
+                        </select>
+                    </div>
+                    {% if sub.source_form_name %}
+                    <div class="info-item">
+                        <div class="info-label">Source Form</div>
+                        <div class="info-value">{{ sub.source_form_name }}</div>
+                    </div>
+                    {% endif %}
+                    {% if sub.source_submission_date %}
+                    <div class="info-item">
+                        <div class="info-label">Submitted</div>
+                        <div class="info-value">{{ sub.source_submission_date[:10] if sub.source_submission_date else 'N/A' }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if sub.notes %}
+                <div style="margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 4px; font-size: 14px;">
+                    <strong>Notes:</strong> {{ sub.notes }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <span class="close" onclick="closeAddStudentModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                    <input type="hidden" id="student-parent-id" value="{{ parent.parent_id }}">
+                    <div style="margin-bottom: 15px;">
+                        <label>First Name *</label>
+                        <input type="text" id="new-student-first-name" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Last Name</label>
+                        <input type="text" id="new-student-last-name" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Age (years)</label>
+                        <input type="number" step="0.5" id="new-student-age" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Program Interest</label>
+                        <input type="text" id="new-student-program" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Class Day</label>
+                        <input type="text" id="new-student-day" placeholder="e.g., Monday" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Class Time</label>
+                        <input type="text" id="new-student-time" placeholder="e.g., 3:00 PM" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Teacher</label>
+                        <select id="new-student-teacher" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="">(not set)</option>
+                            {% for teacher in teachers %}
+                            <option value="{{ teacher.teacher_id }}">{{ teacher.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button onclick="saveNewStudent()" style="background: #2ecc71; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-right: 10px;">Save</button>
+                <button onclick="closeAddStudentModal()" style="background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Merge Students Modal -->
+    <div id="mergeStudentsModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Merge Students</h3>
+                <span class="close" onclick="closeMergeStudentsModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px; color: #7f8c8d;">Select two students to merge. All subscriptions from the second student will be moved to the first student, and the second student will be deleted.</p>
+                <div style="margin-bottom: 15px;">
+                    <label>Keep Student (this one will remain) *</label>
+                    <select id="merge-keep-student" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">Select student to keep...</option>
+                        {% for student in students %}
+                        <option value="{{ student.student_id }}">{{ student.first_name }} {{ student.last_name or '' }} {% if student.age_years %}(Age: {{ student.age_years }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Merge Student (this one will be deleted) *</label>
+                    <select id="merge-delete-student" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">Select student to merge into first...</option>
+                        {% for student in students %}
+                        <option value="{{ student.student_id }}">{{ student.first_name }} {{ student.last_name or '' }} {% if student.age_years %}(Age: {{ student.age_years }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="padding: 10px; background: #fff3cd; border-radius: 4px; margin-top: 15px;">
+                    <strong>⚠ Warning:</strong> This action cannot be undone. All subscriptions from the second student will be moved to the first student.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="performMerge()" style="background: #9b59b6; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-right: 10px;">Merge Students</button>
+                <button onclick="closeMergeStudentsModal()" style="background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Split Student Modal -->
+    <div id="splitStudentModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Split Student</h3>
+                <span class="close" onclick="closeSplitStudentModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="split-original-student-id">
+                <div style="margin-bottom: 15px;">
+                    <label>Original Student</label>
+                    <input type="text" id="split-original-student-name" readonly style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f5f5f5;">
+                </div>
+                <p style="margin-bottom: 15px; color: #7f8c8d;">Create a new student and optionally move some subscriptions to them.</p>
+                <div style="margin-bottom: 15px;">
+                    <label>New Student First Name *</label>
+                    <input type="text" id="split-new-first-name" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>New Student Last Name</label>
+                    <input type="text" id="split-new-last-name" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Age (years)</label>
+                    <input type="number" step="0.5" id="split-new-age" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Program Interest</label>
+                    <input type="text" id="split-new-program" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label>Move Subscriptions (optional)</label>
+                    <div id="split-subscriptions-list" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 10px;">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="performSplit()" style="background: #9b59b6; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-right: 10px;">Split Student</button>
+                <button onclick="closeSplitStudentModal()" style="background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Subscription Modal -->
+    <div id="addSubscriptionModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Service</h3>
+                <span class="close" onclick="closeAddSubscriptionModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addSubscriptionForm">
+                    <input type="hidden" id="subscription-student-id">
+                    <div style="margin-bottom: 15px;">
+                        <label>Student</label>
+                        <input type="text" id="subscription-student-name" readonly style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f5f5f5;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Service Code *</label>
+                        <input type="text" id="new-subscription-service-code" required placeholder="e.g., piano_60, drum_30" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Instrument</label>
+                        <input type="text" id="new-subscription-instrument" placeholder="e.g., Piano, Drum" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Duration (minutes)</label>
+                        <input type="number" id="new-subscription-duration" placeholder="e.g., 30, 60" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>
+                            <input type="checkbox" id="new-subscription-is-trial"> Is Trial
+                        </label>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Pipeline Stage</label>
+                        <select id="new-subscription-pipeline-stage" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="lead">Lead</option>
+                            <option value="trial_scheduled">Trial Scheduled</option>
+                            <option value="active">Active</option>
+                            <option value="stopped">Stopped</option>
+                            <option value="lost">Lost</option>
+                            <option value="post_trial">Post Trial</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label>Notes</label>
+                        <textarea id="new-subscription-notes" rows="3" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button onclick="saveNewSubscription()" style="background: #2ecc71; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin-right: 10px;">Save</button>
+                <button onclick="closeAddSubscriptionModal()" style="background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border: 1px solid #888;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .modal-header {
+            padding: 20px;
+            background: #3498db;
+            color: white;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+        }
+        
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            opacity: 0.7;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-body label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #ddd;
+            text-align: right;
+        }
+    </style>
+
+    <script>
+        const parentId = '{{ parent.parent_id }}';
+        const allSubscriptions = {{ subscriptions|tojson }};
+        
+        function toggleEdit(fieldId) {
+            const form = document.getElementById('edit-' + fieldId);
+            if (form) {
+                form.classList.toggle('active');
+            }
+        }
+        
+        function saveStudentField(studentId, fieldName, inputId) {
+            const input = document.getElementById(inputId);
+            let value = input.value.trim();
+            
+            // Handle numeric fields
+            if (fieldName === 'age_years') {
+                value = value === '' ? null : parseFloat(value);
+                if (isNaN(value) && value !== null) {
+                    alert('Please enter a valid number for age');
+                    return;
+                }
+            } else if (fieldName === 'added_date') {
+                // Handle date fields - keep as-is if valid, otherwise null
+                if (value === '') {
+                    value = null;
+                } else {
+                    // Ensure date format is YYYY-MM-DD
+                    const dateMatch = value.match(/^(\d{4}-\d{2}-\d{2})/);
+                    if (dateMatch) {
+                        value = dateMatch[1];
+                    }
+                }
+            }
+            
+            // Handle empty values
+            if (value === '' && fieldName !== 'age_years') {
+                value = null;
+            }
+            
+            fetch(`/api/student/${studentId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ [fieldName]: value })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update display value
+                    let displayValue;
+                    if (fieldName === 'age_years') {
+                        displayValue = value === null || value === '' ? '(not set)' : value + ' years';
+                    } else if (fieldName === 'added_date') {
+                        displayValue = value === null || value === '' ? '(not set)' : (value.length > 10 ? value.substring(0, 10) : value);
+                    } else {
+                        displayValue = value === null || value === '' ? '(not set)' : value;
+                    }
+                    const displayElement = document.getElementById('student-' + studentId + '-' + fieldName.replace('_', '-'));
+                    if (displayElement) {
+                        displayElement.textContent = displayValue;
+                    }
+                    toggleEdit('student-' + studentId + '-' + fieldName.replace('_', '-'));
+                    showSaveMessage('student-' + studentId + '-' + fieldName.replace('_', '-'));
+                    setTimeout(() => window.location.reload(), 500);
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating student information');
+            });
+        }
+        
+        function saveStudentTeacher(studentId, selectId) {
+            const select = document.getElementById(selectId);
+            const teacherId = select.options[select.selectedIndex].value;
+            
+            fetch(`/api/student/${studentId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ teacher_id: teacherId || null })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update display value
+                    const teacherName = select.options[select.selectedIndex].text;
+                    const displayValue = teacherName === '(not set)' ? '(not set)' : teacherName;
+                    const displayElement = document.getElementById('student-' + studentId + '-teacher');
+                    if (displayElement) {
+                        displayElement.textContent = displayValue;
+                    }
+                    toggleEdit('student-' + studentId + '-teacher');
+                    showSaveMessage('student-' + studentId + '-teacher');
+                    setTimeout(() => window.location.reload(), 500);
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating teacher');
+            });
+        }
+        
+        function saveStudentSchedule(studentId, dayInputId, timeInputId) {
+            const dayInput = document.getElementById(dayInputId);
+            const timeInput = document.getElementById(timeInputId);
+            const dayValue = dayInput.value.trim() || null;
+            const timeValue = timeInput.value.trim() || null;
+            
+            fetch(`/api/student/${studentId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    class_day: dayValue,
+                    class_time: timeValue
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update display value
+                    const displayValue = (dayValue && timeValue) ? `${dayValue} at ${timeValue}` :
+                                       (dayValue) ? dayValue :
+                                       (timeValue) ? timeValue : '(not set)';
+                    const displayElement = document.getElementById('student-' + studentId + '-schedule');
+                    if (displayElement) {
+                        displayElement.textContent = displayValue;
+                    }
+                    toggleEdit('student-' + studentId + '-schedule');
+                    showSaveMessage('student-' + studentId + '-schedule');
+                    setTimeout(() => window.location.reload(), 500);
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating schedule');
+            });
+        }
+        
+        function toggleStudentAsParent(checkbox) {
+            const studentId = checkbox.getAttribute('data-student-id');
+            const parentId = checkbox.getAttribute('data-parent-id');
+            const isChecked = checkbox.checked;
+            
+            // If checked, set student's parent_id to their own student_id (marking them as parent)
+            // If unchecked, set student's parent_id back to the original parent_id
+            const newParentId = isChecked ? studentId : parentId;
+            
+            // We need to update the student's parent_id in the database
+            // This is a special case - we'll create an API endpoint for this
+            fetch(`/api/student/${studentId}/set-parent`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ parent_id: newParentId, is_parent: isChecked })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const studentCard = checkbox.closest('.student-card');
+                    if (isChecked) {
+                        studentCard.classList.add('is-parent');
+                    } else {
+                        studentCard.classList.remove('is-parent');
+                    }
+                    showSaveMessage('student-' + studentId + '-is-parent');
+                    setTimeout(() => window.location.reload(), 500);
+                } else {
+                    checkbox.checked = !isChecked; // Revert checkbox
+                    alert('Error: ' + (data.error || 'Failed to update'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                checkbox.checked = !isChecked; // Revert checkbox
+                alert('Error updating student relationship');
+            });
+        }
+        
+        function saveParentField(fieldName, inputId) {
+            const input = document.getElementById(inputId);
+            const value = input.type === 'select-one' ? input.options[input.selectedIndex].value : input.value;
+            
+            // Handle empty values - convert to null/empty string
+            const finalValue = value.trim() === '' ? (value === '' ? '' : null) : value.trim();
+            
+            fetch(`/api/parent/${parentId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ [fieldName]: finalValue })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update display value
+                    const displayValue = finalValue || '(not set)';
+                    if (fieldName === 'status') {
+                        document.getElementById('parent-status').textContent = displayValue.replace('_', ' ');
+                    } else if (fieldName === 'primary_email') {
+                        document.getElementById('parent-email').textContent = displayValue;
+                    } else if (fieldName === 'primary_phone_e164') {
+                        document.getElementById('parent-phone').textContent = displayValue;
+                    } else if (fieldName === 'language') {
+                        document.getElementById('parent-language').textContent = displayValue;
+                    } else if (fieldName === 'postal_code') {
+                        document.getElementById('parent-postal-code').textContent = displayValue;
+                    } else if (fieldName === 'preferred_channel') {
+                        document.getElementById('parent-preferred-channel').textContent = displayValue;
+                    }
+                    toggleEdit('parent-' + fieldName.replace('_', '-'));
+                    showSaveMessage('parent-' + fieldName.replace('_', '-'));
+                    // Reload page after a short delay to show updated data
+                    setTimeout(() => window.location.reload(), 500);
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating parent information');
+            });
+        }
+        
+        function saveParentName() {
+            const firstName = document.getElementById('parent-first-name').value;
+            const lastName = document.getElementById('parent-last-name').value;
+            
+            fetch(`/api/parent/${parentId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    first_name: firstName,
+                    last_name: lastName
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('parent-name').textContent = `${firstName} ${lastName}`.trim();
+                    toggleEdit('parent-name');
+                    showSaveMessage('parent-name');
+                    setTimeout(() => window.location.reload(), 500);
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to update'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating parent name');
+            });
+        }
+        
+        function showSaveMessage(fieldId) {
+            const message = document.createElement('span');
+            message.className = 'save-message show';
+            message.textContent = '✓ Saved';
+            const field = document.getElementById(fieldId);
+            if (field && !field.querySelector('.save-message')) {
+                field.appendChild(message);
+                setTimeout(() => message.remove(), 2000);
+            }
+        }
+        
+        // Student Management
+        function showAddStudentModal() {
+            document.getElementById('addStudentModal').style.display = 'block';
+        }
+        
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').style.display = 'none';
+            document.getElementById('addStudentForm').reset();
+        }
+        
+        function saveNewStudent() {
+            const form = document.getElementById('addStudentForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const data = {
+                parent_id: document.getElementById('student-parent-id').value,
+                first_name: document.getElementById('new-student-first-name').value.trim(),
+                last_name: document.getElementById('new-student-last-name').value.trim() || null,
+                age_years: document.getElementById('new-student-age').value ? parseFloat(document.getElementById('new-student-age').value) : null,
+                program_interest: document.getElementById('new-student-program').value.trim() || null,
+                class_day: document.getElementById('new-student-day').value.trim() || null,
+                class_time: document.getElementById('new-student-time').value.trim() || null,
+                teacher_id: document.getElementById('new-student-teacher').value || null
+            };
+            
+            fetch('/api/students', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    closeAddStudentModal();
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to create student'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error creating student');
+            });
+        }
+        
+        // Subscription Management
+        function showAddSubscriptionModal(studentId, studentName) {
+            document.getElementById('subscription-student-id').value = studentId;
+            document.getElementById('subscription-student-name').value = studentName;
+            document.getElementById('addSubscriptionModal').style.display = 'block';
+        }
+        
+        function closeAddSubscriptionModal() {
+            document.getElementById('addSubscriptionModal').style.display = 'none';
+            document.getElementById('addSubscriptionForm').reset();
+        }
+        
+        function saveNewSubscription() {
+            const form = document.getElementById('addSubscriptionForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const data = {
+                student_id: document.getElementById('subscription-student-id').value,
+                service_code: document.getElementById('new-subscription-service-code').value.trim(),
+                instrument: document.getElementById('new-subscription-instrument').value.trim() || null,
+                duration_min: document.getElementById('new-subscription-duration').value ? parseInt(document.getElementById('new-subscription-duration').value) : null,
+                is_trial: document.getElementById('new-subscription-is-trial').checked,
+                pipeline_stage: document.getElementById('new-subscription-pipeline-stage').value,
+                notes: document.getElementById('new-subscription-notes').value.trim() || null
+            };
+            
+            fetch('/api/subscriptions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    closeAddSubscriptionModal();
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to create subscription'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error creating subscription');
+            });
+        }
+        
+        function deleteStudent(studentId, studentName) {
+            if (!confirm(`Are you sure you want to delete ${studentName}? This will also delete all their subscriptions.`)) {
+                return;
+            }
+            
+            fetch(`/api/students/${studentId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to delete student'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error deleting student');
+            });
+        }
+        
+        function deleteSubscription(subscriptionId, serviceCode) {
+            if (!confirm(`Are you sure you want to delete subscription ${serviceCode}?`)) {
+                return;
+            }
+            
+            fetch(`/api/subscriptions/${subscriptionId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to delete subscription'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error deleting subscription');
+            });
+        }
+        
+        // Merge Students
+        function showMergeStudentsModal() {
+            document.getElementById('mergeStudentsModal').style.display = 'block';
+        }
+        
+        function closeMergeStudentsModal() {
+            document.getElementById('mergeStudentsModal').style.display = 'none';
+            document.getElementById('merge-keep-student').value = '';
+            document.getElementById('merge-delete-student').value = '';
+        }
+        
+        function performMerge() {
+            const keepId = document.getElementById('merge-keep-student').value;
+            const mergeId = document.getElementById('merge-delete-student').value;
+            
+            if (!keepId || !mergeId) {
+                alert('Please select both students to merge');
+                return;
+            }
+            
+            if (keepId === mergeId) {
+                alert('Cannot merge a student with itself');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to merge these students? This cannot be undone.')) {
+                return;
+            }
+            
+            fetch('/api/students/merge', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    keep_student_id: keepId,
+                    merge_student_id: mergeId
+                })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    closeMergeStudentsModal();
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to merge students'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error merging students');
+            });
+        }
+        
+        // Split Student
+        function showSplitStudentModal(studentId, studentName) {
+            document.getElementById('split-original-student-id').value = studentId;
+            document.getElementById('split-original-student-name').value = studentName;
+            
+            // Load subscriptions for this student
+            const studentSubs = allSubscriptions.filter(function(sub) {
+                return sub.student_id === studentId;
+            });
+            
+            const subsList = document.getElementById('split-subscriptions-list');
+            subsList.innerHTML = '';
+            
+            if (studentSubs.length === 0) {
+                subsList.innerHTML = '<p style="color: #7f8c8d; font-style: italic;">No subscriptions to move</p>';
+            } else {
+                studentSubs.forEach(function(sub) {
+                    const div = document.createElement('div');
+                    div.style.marginBottom = '8px';
+                    const trialText = sub.is_trial ? '(Trial)' : '';
+                    const stageText = sub.pipeline_stage || 'N/A';
+                    div.innerHTML = '<label style="display: flex; align-items: center; cursor: pointer;">' +
+                        '<input type="checkbox" class="split-sub-checkbox" value="' + sub.subscription_id + '" style="margin-right: 8px;">' +
+                        '<span>' + sub.service_code + ' ' + trialText + ' - ' + stageText + '</span>' +
+                        '</label>';
+                    subsList.appendChild(div);
+                });
+            }
+            
+            document.getElementById('splitStudentModal').style.display = 'block';
+        }
+        
+        function closeSplitStudentModal() {
+            document.getElementById('splitStudentModal').style.display = 'none';
+            document.getElementById('split-original-student-id').value = '';
+            document.getElementById('split-original-student-name').value = '';
+            document.getElementById('split-new-first-name').value = '';
+            document.getElementById('split-new-last-name').value = '';
+            document.getElementById('split-new-age').value = '';
+            document.getElementById('split-new-program').value = '';
+        }
+        
+        function performSplit() {
+            const form = document.getElementById('splitStudentModal').querySelector('form') || document.getElementById('splitStudentModal');
+            const firstName = document.getElementById('split-new-first-name').value.trim();
+            
+            if (!firstName) {
+                alert('Please enter a first name for the new student');
+                return;
+            }
+            
+            const originalId = document.getElementById('split-original-student-id').value;
+            const checkboxes = document.querySelectorAll('.split-sub-checkbox:checked');
+            const subscriptionIds = Array.from(checkboxes).map(cb => cb.value);
+            
+            const newStudentData = {
+                first_name: firstName,
+                last_name: document.getElementById('split-new-last-name').value.trim() || null,
+                age_years: document.getElementById('split-new-age').value ? parseFloat(document.getElementById('split-new-age').value) : null,
+                program_interest: document.getElementById('split-new-program').value.trim() || null
+            };
+            
+            fetch('/api/students/' + originalId + '/split', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    student_id: originalId,
+                    new_student: newStudentData,
+                    subscription_ids: subscriptionIds
+                })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    closeSplitStudentModal();
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to split student'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error splitting student');
+            });
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const addStudentModal = document.getElementById('addStudentModal');
+            const addSubscriptionModal = document.getElementById('addSubscriptionModal');
+            const mergeStudentsModal = document.getElementById('mergeStudentsModal');
+            const splitStudentModal = document.getElementById('splitStudentModal');
+            
+            if (event.target == addStudentModal) {
+                closeAddStudentModal();
+            }
+            if (event.target == addSubscriptionModal) {
+                closeAddSubscriptionModal();
+            }
+            if (event.target == mergeStudentsModal) {
+                closeMergeStudentsModal();
+            }
+            if (event.target == splitStudentModal) {
+                closeSplitStudentModal();
+            }
+        }
+        
+        // Update subscription field via dropdown
+        function updateSubscriptionField(subscriptionId, field, value) {
+            const data = {};
+            
+            // Convert value types
+            if (field === 'duration_min') {
+                data[field] = value ? parseInt(value) : null;
+            } else if (field === 'is_trial') {
+                data[field] = value === '1' || value === 1;
+            } else if (field === 'class_day' || field === 'class_time') {
+                // Handle empty strings for schedule fields
+                data[field] = (value && value.trim()) ? value.trim() : null;
+            } else {
+                data[field] = value || null;
+            }
+            
+            // Show saving indicator
+            const selectElement = document.getElementById(`sub-${subscriptionId}-${field.replace('_', '-')}`);
+            const originalValue = selectElement ? selectElement.value : '';
+            if (selectElement) {
+                selectElement.style.border = '2px solid #3498db';
+            }
+            
+            fetch(`/api/subscription/${subscriptionId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    if (selectElement) {
+                        selectElement.style.border = '2px solid #2ecc71';
+                        setTimeout(() => {
+                            selectElement.style.border = '1px solid #ddd';
+                        }, 1000);
+                    }
+                    // Reload after a short delay to show the success state
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 500);
+                } else {
+                    // Revert on error
+                    if (selectElement) {
+                        selectElement.value = originalValue;
+                        selectElement.style.border = '2px solid #e74c3c';
+                        setTimeout(() => {
+                            selectElement.style.border = '1px solid #ddd';
+                        }, 2000);
+                    }
+                    alert('Error: ' + (result.error || 'Failed to update'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Revert on error
+                if (selectElement) {
+                    selectElement.value = originalValue;
+                    selectElement.style.border = '2px solid #e74c3c';
+                    setTimeout(() => {
+                        selectElement.style.border = '1px solid #ddd';
+                    }, 2000);
+                }
+                alert('Error updating subscription');
+            });
+        }
+    </script>
+</body>
+</html>
+
